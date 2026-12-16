@@ -1,0 +1,10 @@
+history/
+logs/
+.pids
+web/status.json
+web/prediction.json
+web/guard.json
+web/alerts.log
+web/report.html
+web/report.css
+web/*.tmp
