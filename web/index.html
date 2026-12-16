@@ -61,6 +61,14 @@
 
 
         <!-- NOUR: PASTE ACCESSORIES HERE -->
+        <g class="acc" data-mood="scared">
+          <text class="bang" x="24"  y="76">!</text>
+          <text class="bang" x="158" y="54">!</text>
+          <text class="bang" x="174" y="68">!</text>
+        </g>
+        <g class="acc" data-mood="worried">
+          <text class="qmark" x="158" y="54">?</text>
+        </g>
 
         <!-- ===== BODY ===== -->
         <g class="kip-body">
@@ -159,6 +167,24 @@
 
 
           <!-- NOUR: PASTE FACES HERE -->
+          <g class="face" data-mood="scared">
+            <circle class="eye-white" cx="83" cy="83" r="7.5" />
+            <circle class="eye-fill"  cx="83" cy="83" r="2.2" />
+            <circle class="eye-white" cx="109" cy="83" r="7.5" />
+            <circle class="eye-fill"  cx="109" cy="83" r="2.2" />
+            <path class="mouth-fill" d="M 90 98 Q 96 90 102 98 Q 96 100 90 98 Z" />
+          </g>
+          <g class="face" data-mood="worried">
+            <path class="brow" d="M 77 75 L 88 72" />
+            <path class="brow" d="M 115 75 L 104 72" />
+            <g class="blink">
+              <circle class="eye-fill" cx="83"  cy="84" r="4.2" />
+              <circle class="eye-shine" cx="84.5" cy="82.5" r="1.2" />
+              <circle class="eye-fill" cx="109" cy="84" r="4.2" />
+              <circle class="eye-shine" cx="110.5" cy="82.5" r="1.2" />
+            </g>
+            <path class="mouth-stroke" d="M 88 96 Q 92 92 96 96 T 104 96" />
+          </g>
         </g>
       </svg>
     </div>
@@ -186,6 +212,8 @@
       feverish: { face: "( >_< )",  say: "I have a fever..." },
      
       // NOUR: PASTE KIP_MOODS LINES HERE
+      scared:   { face: "( O_O )!", say: "Something weird is near my port!" },
+      worried:  { face: "( ._. )?", say: "Currents feel odd... storm in 30 min?" },
     };
 
     const MP3_FILES = {
@@ -196,6 +224,8 @@
       hungry:   "Sound/hungry.mp3",
       feverish: "Sound/feverish.mp3",
       // NOUR: PASTE MP3 LINE HERE
+      scared:   "Sound/scared.mp3",
+      worried:  "Sound/worried.mp3",
     };
 
     let currentAudio = null;
