@@ -77,6 +77,8 @@ body.happy    { --page-bg:#11382b; --accent:#109968; --card-bg:#e5f9f2; --shell-
 body.sleeping { --page-bg:#132d4a; --accent:#2d7fd3; --card-bg:#e6f2fc; --shell-main:#a8d5ff; --shell-mid:#82bff7; --shell-dark:#63a8eb; --stroke:#1d5794; }
 /* HANA: PASTE MOOD COLORS HERE */
 /* NOUR: PASTE MOOD COLORS HERE */
+body.scared  { --page-bg:#2e1e54; --accent:#6c47cc; --card-bg:#efe8fd; --shell-main:#d7beff; --shell-mid:#be99ff; --shell-dark:#a275f5; --stroke:#492899; }
+body.worried { --page-bg:#2b343e; --accent:#5f6b7a; --card-bg:#edf0f3; --shell-main:#d7dfe6; --shell-mid:#bcc8d4; --shell-dark:#9fb0c0; --stroke:#3f4b57; }
 
 /* ===== SHARED ANIMATION ===== */
 :root {
@@ -148,6 +150,31 @@ body.sleeping .shadow   { animation: shadow-swim 5.4s var(--ease) infinite; }
 /* HANA: PASTE MOOD ANIMATIONS HERE */
 
 /* NOUR: PASTE MOOD ANIMATIONS HERE */
+body.scared { --a1: 16deg; --a2: -12deg; --amp: 3deg; --ant-speed: 0.28s; --leg-speed: 0.32s; --leg-amp: 6deg; --tail-speed: 0.32s; --tail-amp: 4.5deg; }
+body.scared .kip-body { animation: scared-recoil 2.6s ease-out infinite; }
+body.scared .shadow   { animation: shadow-scared 2.6s ease-out infinite; }
+.bang { fill: #6c47cc; font-size: 24px; font-weight: 900; animation: pop-bang 0.75s ease-in-out infinite alternate; }
+.bang:nth-child(2) { animation-delay: 0.15s; }
+.bang:nth-child(3) { animation-delay: 0.3s; }
+@keyframes scared-recoil {
+  0% { transform: translate(0, 0) scale(1); }
+  7% { transform: translate(2px, -13px) rotate(3deg) scale(1.04, 0.97); }
+  16% { transform: translate(1px, -8px) rotate(1.5deg) scale(1); }
+  24% { transform: translate(-1.5px, -8px) rotate(-1deg); }
+  32% { transform: translate(1.5px, -8px) rotate(1.2deg); }
+  40% { transform: translate(-1.2px, -7px) rotate(-0.8deg); }
+  48% { transform: translate(1.2px, -7px) rotate(0.8deg); }
+  62% { transform: translate(0, -5px) rotate(0deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes shadow-scared { 0%, 100% { transform: scaleX(1); opacity: 0.85; } 10% { transform: scaleX(0.72); opacity: 0.4; } 45% { transform: scaleX(0.84); opacity: 0.55; } }
+@keyframes pop-bang      { from { transform: translateY(0) scale(0.9); } to { transform: translateY(-5px) scale(1.14); } }
+
+body.worried { --a2: -4deg; --amp: 4.5deg; --ant-speed: 2.8s; --leg-speed: 2.3s; --leg-amp: 4deg; --tail-speed: 3.2s; --tail-amp: 3deg; }
+body.worried .kip-body { animation: worry-drift 3.8s var(--ease) infinite; }
+.qmark { fill: #5f6b7a; font-size: 26px; font-weight: 800; animation: q-bob 2.2s var(--ease) infinite; }
+@keyframes worry-drift { 0%, 100% { transform: translate(0px, 0px) rotate(0deg); } 40% { transform: translate(-4px, -2px) rotate(-2.8deg); } 70% { transform: translate(-2px, 1px) rotate(-1.2deg); } }
+@keyframes q-bob       { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
 
 /* ===== Test buttons ===== */
 .test-bar   { margin-top: 22px; }
