@@ -38,7 +38,27 @@
           <text class="zzz" x="174" y="34">Z</text>
         </g>
 
-        <!-- HANA: PASTE ACCESSORIES HERE -->
+               <!-- Drawn by: hana -->
+        <g class="acc" data-mood="hungry">
+          <path class="rumble" d="M 60 112 Q 55 118 60 124" />
+          <path class="rumble" d="M 53 115 Q 49 119 53 123" />
+          <g class="thought">
+            <circle class="thought-bg" cx="136" cy="60" r="3" />
+            <circle class="thought-bg" cx="145" cy="51" r="4.5" />
+            <path class="thought-bg" d="M 155 44 C 149 44, 146 38, 150 33 C 149 26, 157 21, 164 24 C 169 20, 178 23, 179 29 C 185 31, 185 40, 179 43 C 177 48, 169 49, 164 46 C 160 48, 157 46, 155 44 Z" />
+            <circle class="cookie" cx="166" cy="35" r="7" />
+            <circle class="chip" cx="163" cy="33" r="1.2" />
+            <circle class="chip" cx="169" cy="34" r="1.2" />
+            <circle class="chip" cx="166" cy="38" r="1.2" />
+          </g>
+        </g>
+        <g class="acc" data-mood="feverish">
+          <circle class="heat-dot" cx="38"  cy="74" r="4.5" />
+          <circle class="heat-dot" cx="50"  cy="48" r="3" />
+          <circle class="heat-dot" cx="176" cy="58" r="4.5" />
+          <circle class="heat-dot" cx="186" cy="84" r="3" />
+        </g>
+
 
         <!-- NOUR: PASTE ACCESSORIES HERE -->
 
@@ -99,7 +119,44 @@
             <path class="mouth-stroke" d="M 92 93 Q 96 96 100 93" />
           </g>
 
-          <!-- HANA: PASTE FACES HERE -->
+                  <!-- Drawn by: hana -->
+          <g class="face" data-mood="tired">
+            <line class="eye-stroke" x1="78"  y1="85" x2="89"  y2="85" />
+            <line class="eye-stroke" x1="103" y1="85" x2="114" y2="85" />
+            <line class="mouth-stroke" x1="91" y1="95" x2="101" y2="95" />
+            <path class="sweat" d="M 121 72 C 117 78, 117 85, 121 85 C 125 85, 125 78, 121 72 Z" />
+          </g>
+          <g class="face" data-mood="hungry">
+            <path class="brow" d="M 76 74 Q 81 71 86 74" />
+            <path class="brow" d="M 116 74 Q 111 71 106 74" />
+            <g class="blink">
+              <circle class="eye-fill"  cx="83"  cy="83" r="5.5" />
+              <circle class="eye-shine" cx="85"  cy="81" r="1.9" />
+              <circle class="eye-shine" cx="81"  cy="85" r="0.9" />
+              <circle class="eye-fill"  cx="109" cy="83" r="5.5" />
+              <circle class="eye-shine" cx="111" cy="81" r="1.9" />
+              <circle class="eye-shine" cx="107" cy="85" r="0.9" />
+            </g>
+            <ellipse class="blush" cx="73"  cy="91" rx="5" ry="2.8" />
+            <ellipse class="blush" cx="119" cy="91" rx="5" ry="2.8" />
+            <ellipse class="mouth-fill" cx="96" cy="96" rx="5.5" ry="6.2" />
+            <ellipse class="tongue"     cx="96" cy="99" rx="3.4" ry="2.5" />
+            <path class="drool" d="M 100 99 C 98 104, 98 110, 101 110 C 104 110, 104 104, 102 99 Z" />
+          </g>
+          <g class="face" data-mood="feverish">
+            <path class="eye-stroke" d="M 78 78 L 88 84 L 78 90" />
+            <path class="eye-stroke" d="M 114 78 L 104 84 L 114 90" />
+            <path class="mouth-stroke" d="M 87 96 Q 91.5 91 96 96 T 105 96" />
+            <ellipse class="blush-hot" cx="74"  cy="92" rx="6" ry="3.5" />
+            <ellipse class="blush-hot" cx="118" cy="92" rx="6" ry="3.5" />
+            <g class="thermometer" transform="translate(101, 97) rotate(26)">
+              <rect class="therm-glass" x="0" y="-3.2" width="28" height="6.4" rx="3.2" />
+              <line class="therm-mercury" x1="3" y1="0" x2="22" y2="0" />
+              <circle class="therm-bulb" cx="25" cy="0" r="4.2" />
+              <path class="therm-ticks" d="M 9 -2.5 V -0.7 M 13 -2.5 V -0.7 M 17 -2.5 V -0.7" />
+            </g>
+          </g>
+
 
           <!-- NOUR: PASTE FACES HERE -->
         </g>
@@ -123,14 +180,21 @@
     const KIP_MOODS = {
       happy:    { face: "( ^_^ )",  say: "Currents look smooth today." },
       sleeping: { face: "( u_u )",  say: "Drifting in the deep... wake me anytime." },
-      // HANA: PASTE KIP_MOODS LINES HERE
+     // <!-- Drawn by: hana -->
+      tired:    { face: "( o_o )",  say: "I'm so tired..." },
+      hungry:   { face: "( >_< )",  say: "I'm so hungry..." },
+      feverish: { face: "( >_< )",  say: "I have a fever..." },
+     
       // NOUR: PASTE KIP_MOODS LINES HERE
     };
 
     const MP3_FILES = {
       happy:   "Sound/happy.mp3" ,
       sleeping: "Sound/sleep.mp3",
-      // HANA: PASTE MP3 LINE HERE
+      // hana
+      tired:    "Sound/tired.mp3",
+      hungry:   "Sound/hungry.mp3",
+      feverish: "Sound/feverish.mp3",
       // NOUR: PASTE MP3 LINE HERE
     };
 
