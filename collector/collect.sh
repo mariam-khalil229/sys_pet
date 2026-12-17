@@ -6,6 +6,11 @@ SCRIPT_DIR=$(dirname "$0")
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 source "$ROOT/config.sh"
 
+# Load InfluxDB settings from .env if present
+if [ -f "$ROOT/.env" ]; then
+  source "$ROOT/.env"
+fi
+
 HISTORY="$ROOT/history/history.csv"
 STATUS="$ROOT/web/status.json"
 ALERTS="$ROOT/web/alerts.log"
@@ -21,6 +26,17 @@ fi
 alert() {
   now_alert=$(date '+%F %T')
   echo "$now_alert | $1" >> "$ALERTS"
+}
+
+# Function to send one reading to InfluxDB (skipped if .env is missing)
+send_to_influx() {
+  if [ -n "$INFLUX_URL" ] && [ -n "$INFLUX_TOKEN" ]; then
+    line="syspet,host=windows cpu=${cpu},mem=${mem},disk=${disk},load=${load},temp=${temp},net=${net}"
+    curl -s -X POST "${INFLUX_URL}/api/v2/write?org=${INFLUX_ORG}&bucket=${INFLUX_BUCKET}&precision=s" \
+      -H "Authorization: Token ${INFLUX_TOKEN}" \
+      -H "Content-Type: text/plain; charset=utf-8" \
+      --data-raw "$line" > /dev/null
+  fi
 }
 
 # Function to read Windows CPU usage percentage
@@ -50,9 +66,13 @@ win_load() {
   echo "$val"
 }
 
-# Function to read Windows network usage in KB/s
+# Function to read Windows download speed in KB/s (excluding virtual adapters)
 win_net() {
-  val=$(powershell.exe -NoProfile -Command "[int]((Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface | Measure-Object -Property BytesTotalPersec -Sum).Sum / 1024)" 2>/dev/null | tr -d '\r')
+  val=$(powershell.exe -NoProfile -Command '
+    $ifaces = Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
+      Where-Object { $_.Name -notmatch "Loopback|vEthernet|WSL|Hyper-V|isatap|Teredo|WAN Miniport" }
+    [int](($ifaces | Measure-Object -Property BytesReceivedPersec -Sum).Sum / 1024)
+  ' 2>/dev/null | tr -d '\r')
   if [ -z "$val" ]; then
     val=0
   fi
@@ -102,6 +122,9 @@ while true; do
 
   # 1) Save to the history CSV file
   echo "$now,$cpu,$mem,$disk,$load,$temp,$net" >> "$HISTORY"
+
+  # 1b) Send the same reading to InfluxDB
+  send_to_influx
 
   # 2) Check alerts (only trigger when a threshold is crossed)
   if [ "$cpu" -ge "$CPU_TIRED" ]; then
