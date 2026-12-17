@@ -49,9 +49,9 @@
       </div>
 
       <div class="vital-card">
-        <span class="vital-title">Active PIDs</span>
-        <strong class="vital-value" id="procs-val">--</strong>
-        <span class="vital-detail" id="procs-detail">Fever limit: --</span>
+        <span class="vital-title">Network</span>
+        <strong class="vital-value" id="net-val">-- KB/s</strong>
+        <span class="vital-detail" id="net-detail">Alert limit: -- KB/s</span>
       </div>
 
       <div class="vital-card">
@@ -364,6 +364,9 @@
       if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
         return "sleeping";
       }
+      if (data.net != null && data.net_high != null && data.net >= data.net_high) {
+        return "worried";
+      }
       return "happy";
     }
 
@@ -409,6 +412,14 @@
           const diskBar = document.getElementById("disk-bar");
           if (diskVal) diskVal.textContent = data.disk + "%";
           if (diskBar) diskBar.style.width = Math.min(100, Math.max(0, data.disk)) + "%";
+        }
+        if (data.net != null) {
+          const netVal = document.getElementById("net-val");
+          if (netVal) netVal.textContent = data.net + " KB/s";
+        }
+        if (data.net_high != null) {
+          const netDetail = document.getElementById("net-detail");
+          if (netDetail) netDetail.textContent = "Alert limit: " + data.net_high + " KB/s";
         }
         if (data.load != null) {
           const loadVal = document.getElementById("load-val");
