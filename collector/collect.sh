@@ -77,12 +77,16 @@ win_procs() {
 
 # read CPU temperature in Celsius (-1 if unavailable or not running as Admin)
 win_temp() {
-  val=$(powershell.exe -NoProfile -Command '$t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty CurrentTemperature; if ($t) { [int](($t / 10) - 273.15) } else { -1 }' 2>/dev/null | tr -d '\r')
-  if [ -z "$val" ]; then
-    val=-1
+  if [ -r "/mnt/c/SysPetTemp/temp.txt" ]; then
+    val=$(tr -d '[:space:]' < /mnt/c/SysPetTemp/temp.txt)
+    if [[ "$val" =~ ^-?[0-9]+$ ]]; then
+      echo "$val"
+      return
+    fi
   fi
-  echo "$val"
+  echo "-1"
 }
+
 
 # Track previous alert states so the log is not spammed
 cpu_state="ok"
