@@ -8,3 +8,4 @@ web/alerts.log
 web/report.html
 web/report.css
 web/*.tmp
+.env

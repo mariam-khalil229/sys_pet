@@ -6,6 +6,11 @@ SCRIPT_DIR=$(dirname "$0")
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 source "$ROOT/config.sh"
 
+# Load InfluxDB settings from .env if present
+if [ -f "$ROOT/.env" ]; then
+  source "$ROOT/.env"
+fi
+
 HISTORY="$ROOT/history/history.csv"
 STATUS="$ROOT/web/status.json"
 ALERTS="$ROOT/web/alerts.log"
@@ -21,6 +26,17 @@ fi
 alert() {
   now_alert=$(date '+%F %T')
   echo "$now_alert | $1" >> "$ALERTS"
+}
+
+# Function to send one reading to InfluxDB (skipped if .env is missing)
+send_to_influx() {
+  if [ -n "$INFLUX_URL" ] && [ -n "$INFLUX_TOKEN" ]; then
+    line="syspet,host=windows cpu=${cpu},mem=${mem},disk=${disk},load=${load},temp=${temp},procs=${procs}"
+    curl -s -X POST "${INFLUX_URL}/api/v2/write?org=${INFLUX_ORG}&bucket=${INFLUX_BUCKET}&precision=s" \
+      -H "Authorization: Token ${INFLUX_TOKEN}" \
+      -H "Content-Type: text/plain; charset=utf-8" \
+      --data-raw "$line" > /dev/null
+  fi
 }
 
 # Function to read Windows CPU usage percentage
@@ -84,6 +100,9 @@ while true; do
 
   # 1) Save to the history CSV file
   echo "$now,$cpu,$mem,$disk,$load,$temp,$procs" >> "$HISTORY"
+
+  # 1b) Send the same reading to InfluxDB
+  send_to_influx
 
   # 2) Check alerts (only trigger when a threshold is crossed)
   if [ "$cpu" -ge "$CPU_TIRED" ]; then
