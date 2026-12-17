@@ -98,6 +98,9 @@
       const now = new Date();
       let vitalsData = null;
 
+      let isScared = false;
+      let isWorried = false;
+
       try {
         const res = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
@@ -107,8 +110,39 @@
         // Keep vitalsData null if status.json hasn't been created yet
       }
 
+      try {
+        const gRes = await fetch("guard.json?t=" + Date.now(), { cache: "no-store" });
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          isScared = Boolean(gData.scared);
+        }
+      } catch {
+        // Ignore if guard.json isn't present
+      }
+
+      try {
+        const pRes = await fetch("prediction.json?t=" + Date.now(), { cache: "no-store" });
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          isWorried = Boolean(pData.worried);
+        }
+      } catch {
+        // Ignore if prediction.json isn't present
+      }
+
       updateBackground(now);
-      setMood(vitalsData ? pickMoodFromVitals(vitalsData) : "happy");
+      const vitalsMood = vitalsData ? pickMoodFromVitals(vitalsData) : "happy";
+      let finalMood = vitalsMood;
+      if (isScared) {
+        finalMood = "scared";
+      } else if (vitalsMood === "feverish" || vitalsMood === "hungry" || vitalsMood === "tired") {
+        finalMood = vitalsMood;
+      } else if (isWorried) {
+        finalMood = "worried";
+      } else {
+        finalMood = vitalsMood;
+      }
+      setMood(finalMood);
       return vitalsData;
     }
 
