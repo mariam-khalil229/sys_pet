@@ -198,5 +198,52 @@
       }
     }
 
-    updateSidebar();
-    setInterval(updateSidebar, 2000);
+    async function updatePrediction() {
+  const box = document.getElementById("forecast-box");
+  if (!box) return;
+  try {
+    const res = await fetch("prediction.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("not found");
+    const p = await res.json();
+    const status = p.worried ? "Worried" : "Calm";
+    box.innerHTML =
+      `<strong>${status}</strong> · 30-min CPU guess: <strong>${p.predicted_cpu}%</strong><br>` +
+      `Worst day: ${p.worst_day}<br>` +
+      `<small>${p.reason}</small>`;
+  } catch {
+    box.textContent = "Waiting for prediction.json...";
+  }
+}
+
+async function updateHistory() {
+  const box = document.getElementById("history-box");
+  if (!box) return;
+  try {
+    const res = await fetch("history.csv?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("not found");
+    const text = (await res.text()).trim();
+    const lines = text.split(/\r?\n/);
+    if (lines.length < 2) {
+      box.textContent = "No history entries yet.";
+      return;
+    }
+    const headers = lines[0].split(",");
+    const recent = lines.slice(1).slice(-10).reverse();
+    const headHtml = headers.map((h) => `<th>${h}</th>`).join("");
+    const rowsHtml = recent
+      .map((line) => `<tr>${line.split(",").map((v) => `<td>${v}</td>`).join("")}</tr>`)
+      .join("");
+    box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  } catch {
+    box.textContent = "History view will go here once history.csv is ready.";
+  }
+}
+
+updatePrediction();
+updateHistory();
+setInterval(updatePrediction, 5000);
+setInterval(updateHistory, 10000);
+
+
+updateSidebar();
+setInterval(updateSidebar, 2000);
