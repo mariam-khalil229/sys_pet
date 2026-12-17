@@ -275,3 +275,490 @@
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kip the Little Krill - SysPet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="happy">
+  <div id="bg-layer" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <aside class="sidebar" aria-label="System telemetry">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('live', this)">Live Pet</button>
+    <button class="tab-btn" onclick="showTab('history', this)">History</button>
+    <button class="tab-btn" onclick="showTab('report', this)">1h Report</button>
+  </div>
+
+  <!-- Tab 1: Live Pet -->
+  <div id="tab-live" class="tab-panel active">
+    <h3 class="section-label">LIVE SYSTEM VITALS</h3>
+    <div class="vitals-grid">
+      <div class="vital-card">
+        <span class="vital-title">CPU Usage</span>
+        <strong class="vital-value" id="cpu-val">--%</strong>
+        <div class="bar-track"><div class="bar-fill" id="cpu-bar"></div></div>
+        <span class="vital-detail" id="cpu-detail">Tired threshold: --%</span>
+      </div>
+
+      <div class="vital-card">
+        <span class="vital-title">Memory Used</span>
+        <strong class="vital-value" id="mem-val">--%</strong>
+        <div class="bar-track"><div class="bar-fill" id="mem-bar"></div></div>
+        <span class="vital-detail" id="mem-detail">RAM from free -m</span>
+      </div>
+
+      <div class="vital-card">
+        <span class="vital-title">Root Disk (/)</span>
+        <strong class="vital-value" id="disk-val">--%</strong>
+        <div class="bar-track"><div class="bar-fill" id="disk-bar"></div></div>
+        <span class="vital-detail" id="disk-detail">Hungry threshold: --%</span>
+      </div>
+
+      <div class="vital-card">
+        <span class="vital-title">1-Min Load</span>
+        <strong class="vital-value" id="load-val">--</strong>
+        <span class="vital-detail" id="load-detail">Tired limit: --</span>
+      </div>
+
+      <div class="vital-card">
+        <span class="vital-title">Network</span>
+        <strong class="vital-value" id="net-val">-- KB/s</strong>
+        <span class="vital-detail" id="net-detail">Alert limit: -- KB/s</span>
+      </div>
+
+      <div class="vital-card">
+        <span class="vital-title">Temperature</span>
+        <strong class="vital-value" id="temp-val">--°C</strong>
+        <span class="vital-detail" id="temp-detail">Fever limit: --°C (-1 = VM/none)</span>
+      </div>
+    </div>
+
+    <h3 class="section-label">THE BRAIN • 30-MINUTE FORECAST</h3>
+    <div class="forecast-box" id="forecast-box">
+      Waiting for prediction.json...
+    </div>
+
+    <h3 class="section-label">RECENT ALERTS (LAST 5)</h3>
+    <ul class="alerts-list" id="alerts-list">
+      <li class="alert-item">No alerts yet</li>
+    </ul>
+  </div>
+
+    <!-- Tab 2: History -->
+  <div id="tab-history" class="tab-panel">
+    <h3 class="section-label">HISTORY</h3>
+    <div class="forecast-box" id="history-box">
+      History view will go here once history.csv is ready.
+    </div>
+  </div>
+
+  <!-- Tab 3: 1h Report -->
+  <div id="tab-report" class="tab-panel">
+    <h3 class="section-label">1H REPORT</h3>
+    <div class="forecast-box">
+      <p style="margin: 0 0 8px;">View the generated hourly report:</p>
+      <a class="report-link" href="report.html">Open report.html</a>
+    </div>
+  </div>
+</aside>
+
+
+    <main class="ocean-stage">
+      <header class="kip-header">
+        <h1 id="name">KIP the little krill</h1>
+        <p class="subtitle">SysPet — a tiny deep-sea swimmer living in your /proc</p>
+      </header>
+
+      <div class="pet-stage">
+        <svg id="kip-svg" viewBox="0 0 220 195" xmlns="http://www.w3.org/2000/svg" aria-label="Kip the little krill">
+          <defs>
+            <linearGradient id="ant-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="var(--shell-mid)" />
+              <stop offset="100%" stop-color="var(--shell-main)" />
+            </linearGradient>
+          </defs>
+
+          <ellipse class="shadow" cx="108" cy="176" rx="58" ry="9" />
+
+          <!-- ===== ACCESSORIES ===== -->
+          <g class="acc" data-mood="happy">
+            <circle class="bubble" cx="44"  cy="94" r="5" />
+            <circle class="bubble" cx="34"  cy="68" r="3.5" />
+            <circle class="bubble" cx="50"  cy="44" r="2.8" />
+            <circle class="bubble" cx="166" cy="56" r="4.5" />
+            <circle class="bubble" cx="176" cy="36" r="3" />
+            <circle class="bubble" cx="146" cy="24" r="2.5" />
+          </g>
+          <g class="acc" data-mood="sleeping">
+            <text class="zzz" x="148" y="64">z</text>
+            <text class="zzz" x="160" y="49">z</text>
+            <text class="zzz" x="174" y="34">Z</text>
+          </g>
+          <g class="acc" data-mood="hungry">
+            <path class="rumble" d="M 60 112 Q 55 118 60 124" />
+            <path class="rumble" d="M 53 115 Q 49 119 53 123" />
+            <g class="thought">
+              <circle class="thought-bg" cx="136" cy="60" r="3" />
+              <circle class="thought-bg" cx="145" cy="51" r="4.5" />
+              <path class="thought-bg" d="M 155 44 C 149 44, 146 38, 150 33 C 149 26, 157 21, 164 24 C 169 20, 178 23, 179 29 C 185 31, 185 40, 179 43 C 177 48, 169 49, 164 46 C 160 48, 157 46, 155 44 Z" />
+              <circle class="cookie" cx="166" cy="35" r="7" />
+              <circle class="chip" cx="163" cy="33" r="1.2" />
+              <circle class="chip" cx="169" cy="34" r="1.2" />
+              <circle class="chip" cx="166" cy="38" r="1.2" />
+            </g>
+          </g>
+          <g class="acc" data-mood="feverish">
+            <circle class="heat-dot" cx="38"  cy="74" r="4.5" />
+            <circle class="heat-dot" cx="50"  cy="48" r="3" />
+            <circle class="heat-dot" cx="176" cy="58" r="4.5" />
+            <circle class="heat-dot" cx="186" cy="84" r="3" />
+          </g>
+          <g class="acc" data-mood="scared">
+            <text class="bang" x="24"  y="76">!</text>
+            <text class="bang" x="158" y="54">!</text>
+            <text class="bang" x="174" y="68">!</text>
+          </g>
+          <g class="acc" data-mood="worried">
+            <text class="qmark" x="158" y="54">?</text>
+          </g>
+
+          <!-- ===== BODY ===== -->
+          <g class="kip-body">
+            <g class="ant-1">
+              <path class="antenna" d="M 62 82 C 42 75, 40 53, 55 37 C 64 28, 70 22, 71 14 C 75 21, 72 31, 62 41 C 49 54, 51 69, 64 76 Z" />
+              <path class="ant-rib" d="M 62 79 C 46 72, 45 53, 58 39 C 65 31, 70 25, 71 19" />
+            </g>
+            <g class="ant-2">
+              <path class="antenna" d="M 71 63 C 69 40, 86 28, 112 29 C 125 29, 134 26, 139 20 C 137 29, 128 35, 113 35 C 91 34, 78 44, 77 62 Z" />
+              <path class="ant-rib" d="M 74 61 C 73 42, 89 31, 113 32 C 124 32, 132 30, 136 24" />
+            </g>
+
+            <g class="tail">
+              <path class="shell shell-dark" d="M 124 150 C 107 148, 95 154, 98 161 C 101 167, 113 166, 118 163 C 113 171, 114 180, 122 180 C 130 180, 136 167, 131 154 Z" />
+              <path class="joint" d="M 123 156 L 108 159 M 125 158 L 121 171" />
+            </g>
+
+            <g class="legs">
+              <g class="swim"><path class="leg" d="M 134 118 C 124 120, 118 125, 120 129 C 122 131, 128 127, 134 124 Z" /></g>
+              <g class="swim"><path class="leg" d="M 132 129 C 123 131, 119 136, 121 139 C 123 141, 128 137, 132 134 Z" /></g>
+              <g class="swim">
+                <path class="leg" d="M 79 109 C 74 116, 73 127, 78 130 C 82 131, 84 122, 86 112 Z" />
+                <path class="joint" d="M 76 119 L 83 120" />
+              </g>
+              <g class="swim">
+                <path class="leg" d="M 94 111 C 90 119, 90 129, 95 131 C 99 132, 100 122, 102 113 Z" />
+                <path class="joint" d="M 92 121 L 99 122" />
+              </g>
+              <g class="swim">
+                <path class="leg" d="M 111 108 C 106 116, 105 127, 110 130 C 114 131, 117 121, 119 111 Z" />
+                <path class="joint" d="M 108 119 L 115 120" />
+              </g>
+            </g>
+
+            <path class="shell shell-mid" d="M 122 66 C 161 74, 174 114, 150 144 C 142 153, 134 157, 127 159 L 120 150 C 136 138, 138 118, 116 107 Z" />
+            <path class="segment-line" d="M 131 92 Q 149 88 161 95" />
+            <path class="segment-line" d="M 134 114 Q 150 113 161 119" />
+            <path class="segment-line" d="M 129 135 Q 142 136 151 142" />
+
+            <ellipse class="shell shell-main" cx="96" cy="84" rx="37" ry="29" />
+            <ellipse class="shell-shine" cx="84" cy="68" rx="10" ry="4" transform="rotate(-18 84 68)" />
+
+            <!-- ===== FACES ===== -->
+            <g class="face" data-mood="happy">
+              <path class="eye-stroke" d="M 78 83 Q 84 75 90 83" />
+              <path class="eye-stroke" d="M 102 83 Q 108 75 114 83" />
+              <ellipse class="blush" cx="74"  cy="91" rx="5.5" ry="3" />
+              <ellipse class="blush" cx="118" cy="91" rx="5.5" ry="3" />
+              <path class="mouth-stroke" d="M 90 89 Q 96 96 102 89" />
+            </g>
+            <g class="face" data-mood="sleeping">
+              <path class="eye-stroke" d="M 78 84 Q 84 91 90 84" />
+              <path class="eye-stroke" d="M 102 84 Q 108 91 114 84" />
+              <ellipse class="blush" cx="74"  cy="90" rx="5" ry="3" />
+              <ellipse class="blush" cx="118" cy="90" rx="5" ry="3" />
+              <path class="mouth-stroke" d="M 92 93 Q 96 96 100 93" />
+            </g>
+            <g class="face" data-mood="tired">
+              <line class="eye-stroke" x1="78"  y1="85" x2="89"  y2="85" />
+              <line class="eye-stroke" x1="103" y1="85" x2="114" y2="85" />
+              <line class="mouth-stroke" x1="91" y1="95" x2="101" y2="95" />
+              <path class="sweat" d="M 121 72 C 117 78, 117 85, 121 85 C 125 85, 125 78, 121 72 Z" />
+            </g>
+            <g class="face" data-mood="hungry">
+              <path class="brow" d="M 76 74 Q 81 71 86 74" />
+              <path class="brow" d="M 116 74 Q 111 71 106 74" />
+              <g class="blink">
+                <circle class="eye-fill"  cx="83"  cy="83" r="5.5" />
+                <circle class="eye-shine" cx="85"  cy="81" r="1.9" />
+                <circle class="eye-shine" cx="81"  cy="85" r="0.9" />
+                <circle class="eye-fill"  cx="109" cy="83" r="5.5" />
+                <circle class="eye-shine" cx="111" cy="81" r="1.9" />
+                <circle class="eye-shine" cx="107" cy="85" r="0.9" />
+              </g>
+              <ellipse class="blush" cx="73"  cy="91" rx="5" ry="2.8" />
+              <ellipse class="blush" cx="119" cy="91" rx="5" ry="2.8" />
+              <ellipse class="mouth-fill" cx="96" cy="96" rx="5.5" ry="6.2" />
+              <ellipse class="tongue"     cx="96" cy="99" rx="3.4" ry="2.5" />
+              <path class="drool" d="M 100 99 C 98 104, 98 110, 101 110 C 104 110, 104 104, 102 99 Z" />
+            </g>
+            <g class="face" data-mood="feverish">
+              <path class="eye-stroke" d="M 78 78 L 88 84 L 78 90" />
+              <path class="eye-stroke" d="M 114 78 L 104 84 L 114 90" />
+              <path class="mouth-stroke" d="M 87 96 Q 91.5 91 96 96 T 105 96" />
+              <ellipse class="blush-hot" cx="74"  cy="92" rx="6" ry="3.5" />
+              <ellipse class="blush-hot" cx="118" cy="92" rx="6" ry="3.5" />
+              <g class="thermometer" transform="translate(101, 97) rotate(26)">
+                <rect class="therm-glass" x="0" y="-3.2" width="28" height="6.4" rx="3.2" />
+                <line class="therm-mercury" x1="3" y1="0" x2="22" y2="0" />
+                <circle class="therm-bulb" cx="25" cy="0" r="4.2" />
+                <path class="therm-ticks" d="M 9 -2.5 V -0.7 M 13 -2.5 V -0.7 M 17 -2.5 V -0.7" />
+              </g>
+            </g>
+            <g class="face" data-mood="scared">
+              <circle class="eye-white" cx="83" cy="83" r="7.5" />
+              <circle class="eye-fill"  cx="83" cy="83" r="2.2" />
+              <circle class="eye-white" cx="109" cy="83" r="7.5" />
+              <circle class="eye-fill"  cx="109" cy="83" r="2.2" />
+              <path class="mouth-fill" d="M 90 98 Q 96 90 102 98 Q 96 100 90 98 Z" />
+            </g>
+            <g class="face" data-mood="worried">
+              <path class="brow" d="M 77 75 L 88 72" />
+              <path class="brow" d="M 115 75 L 104 72" />
+              <g class="blink">
+                <circle class="eye-fill" cx="83"  cy="84" r="4.2" />
+                <circle class="eye-shine" cx="84.5" cy="82.5" r="1.2" />
+                <circle class="eye-fill" cx="109" cy="84" r="4.2" />
+                <circle class="eye-shine" cx="110.5" cy="82.5" r="1.2" />
+              </g>
+              <path class="mouth-stroke" d="M 88 96 Q 92 92 96 96 T 104 96" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <p id="mood">HAPPY</p>
+      <pre id="face">( ^_^ )</pre>
+      <p id="say">Currents look smooth today.</p>
+      <p id="predict"></p>
+    </main>
+  </div>
+
+  <script>
+    const KIP_MOODS = {
+      happy:    { face: "( ^_^ )",  say: "Currents look smooth today." },
+      sleeping: { face: "( u_u )",  say: "Drifting in the deep... wake me anytime." },
+      tired:    { face: "( o_o )",  say: "I'm so tired..." },
+      hungry:   { face: "( >_< )",  say: "I'm so hungry..." },
+      feverish: { face: "( >_< )",  say: "I have a fever..." },
+      scared:   { face: "( O_O )!", say: "Something weird is near my port!" },
+      worried:  { face: "( ._. )?", say: "Currents feel odd... storm in 30 min?" },
+    };
+
+    const MP3_FILES = {
+      happy:    "Sound/happy.mp3",
+      sleeping: "Sound/sleep.mp3",
+      tired:    "Sound/tired.mp3",
+      hungry:   "Sound/hungry.mp3",
+      feverish: "Sound/feverish.mp3",
+      scared:   "Sound/scared.mp3",
+      worried:  "Sound/worried.mp3",
+    };
+
+    let currentAudio = null;
+    let lastMood = "";
+
+    function playSound(mood) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if (!MP3_FILES[mood]) return;
+
+      const audio = new Audio(MP3_FILES[mood]);
+      audio.volume = 0.7;
+      currentAudio = audio;
+      audio.play().catch(() => {});
+    }
+
+    function setMood(mood) {
+      document.body.className = mood;
+      document.getElementById("mood").textContent = mood.toUpperCase();
+      document.getElementById("face").textContent = KIP_MOODS[mood].face;
+      document.getElementById("say").textContent  = KIP_MOODS[mood].say;
+      document.querySelectorAll(".face, .acc").forEach(el =>
+        el.classList.toggle("show", el.dataset.mood === mood));
+      if (lastMood && mood !== lastMood) playSound(mood);
+      lastMood = mood;
+    }
+
+    // Use day background from 06:00 to 17:59, and night background from 18:00 to 05:59
+    function updateBackground(now = new Date()) {
+      const hour = now.getHours();
+      const isDay = hour >= 6 && hour < 18;
+      const bg = document.getElementById("bg-layer");
+      if (!bg) return;
+
+      bg.classList.toggle("day", isDay);
+      bg.classList.toggle("night", !isDay);
+    }
+
+    function showTab(tabName, clickedBtn) {
+      // Hide all tab panels first
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+
+      // Remove the green active highlight from all tab buttons
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      // Show only the selected panel and highlight its button
+      document.getElementById("tab-" + tabName).classList.add("active");
+      clickedBtn.classList.add("active");
+    }
+
+    function pickMoodFromVitals(data) {
+      if (data.temp != null && data.temp !== -1 && data.temp_fever != null && data.temp >= data.temp_fever) {
+        return "feverish";
+      }
+      if (data.procs != null && data.procs_fever != null && data.procs >= data.procs_fever) {
+        return "feverish";
+      }
+      if (data.disk != null && data.disk_hungry != null && data.disk >= data.disk_hungry) {
+        return "hungry";
+      }
+      if ((data.cpu != null && data.cpu_tired != null && data.cpu >= data.cpu_tired) ||
+          (data.load != null && data.load_tired != null && data.load >= data.load_tired)) {
+        return "tired";
+      }
+      if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
+        return "sleeping";
+      }
+      if (data.net != null && data.net_high != null && data.net >= data.net_high) {
+        return "worried";
+      }
+      return "happy";
+    }
+
+    // Check vitals and time first, then decide background and mood
+    async function syncEnvironmentAndMood() {
+      const now = new Date();
+      let vitalsData = null;
+
+      try {
+        const res = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          vitalsData = await res.json();
+        }
+      } catch {
+        // Keep vitalsData null if status.json hasn't been created yet
+      }
+
+      updateBackground(now);
+      setMood(vitalsData ? pickMoodFromVitals(vitalsData) : "happy");
+      return vitalsData;
+    }
+
+    // Read status.json and alerts.log to fill the left sidebar
+    async function updateSidebar() {
+      const data = await syncEnvironmentAndMood();
+
+      if (data) {
+        // Live values
+        if (data.cpu != null) {
+          const cpuVal = document.getElementById("cpu-val");
+          const cpuBar = document.getElementById("cpu-bar");
+          if (cpuVal) cpuVal.textContent = data.cpu + "%";
+          if (cpuBar) cpuBar.style.width = Math.min(100, Math.max(0, data.cpu)) + "%";
+        }
+        if (data.mem != null) {
+          const memVal = document.getElementById("mem-val");
+          const memBar = document.getElementById("mem-bar");
+          if (memVal) memVal.textContent = data.mem + "%";
+          if (memBar) memBar.style.width = Math.min(100, Math.max(0, data.mem)) + "%";
+        }
+        if (data.disk != null) {
+          const diskVal = document.getElementById("disk-val");
+          const diskBar = document.getElementById("disk-bar");
+          if (diskVal) diskVal.textContent = data.disk + "%";
+          if (diskBar) diskBar.style.width = Math.min(100, Math.max(0, data.disk)) + "%";
+        }
+        if (data.net != null) {
+          const netVal = document.getElementById("net-val");
+          if (netVal) netVal.textContent = data.net + " KB/s";
+        }
+        if (data.net_high != null) {
+          const netDetail = document.getElementById("net-detail");
+          if (netDetail) netDetail.textContent = "Alert limit: " + data.net_high + " KB/s";
+        }
+        if (data.load != null) {
+          const loadVal = document.getElementById("load-val");
+          if (loadVal) loadVal.textContent = data.load;
+        }
+        if (data.procs != null) {
+          const procsVal = document.getElementById("procs-val");
+          if (procsVal) procsVal.textContent = data.procs;
+        }
+        if (data.temp != null) {
+          const tempVal = document.getElementById("temp-val");
+          if (tempVal) {
+            tempVal.textContent = data.temp === -1 ? "N/A (-1)" : data.temp + "°C";
+          }
+        }
+
+        // Threshold detail lines from config.sh
+        if (data.cpu_tired != null) {
+          const cpuDetail = document.getElementById("cpu-detail");
+          if (cpuDetail) cpuDetail.textContent = "Tired threshold: " + data.cpu_tired + "%";
+        }
+        if (data.disk_hungry != null) {
+          const diskDetail = document.getElementById("disk-detail");
+          if (diskDetail) diskDetail.textContent = "Hungry threshold: " + data.disk_hungry + "%";
+        }
+        if (data.load_tired != null) {
+          const loadDetail = document.getElementById("load-detail");
+          if (loadDetail) loadDetail.textContent = "Tired limit: " + data.load_tired;
+        }
+        if (data.procs_fever != null) {
+          const procsDetail = document.getElementById("procs-detail");
+          if (procsDetail) procsDetail.textContent = "Fever limit: " + data.procs_fever;
+        }
+        if (data.temp_fever != null) {
+          const tempDetail = document.getElementById("temp-detail");
+          if (tempDetail) {
+            tempDetail.textContent = "Fever limit: " + data.temp_fever + "°C (-1 = VM/none)";
+          }
+        }
+      }
+
+      // Read last 5 lines of alerts.log
+      try {
+        const alertRes = await fetch("alerts.log?t=" + Date.now(), { cache: "no-store" });
+        if (alertRes.ok) {
+          const text = await alertRes.text();
+          const lines = text.trim().split("\n").filter(Boolean).slice(-5).reverse();
+          const list = document.getElementById("alerts-list");
+          if (lines.length > 0 && list) {
+            list.innerHTML = "";
+            lines.forEach(line => {
+              const li = document.createElement("li");
+              li.className = "alert-item";
+              li.textContent = line;
+              list.appendChild(li);
+            });
+          }
+        }
+      } catch {
+        // Keep "No alerts yet" if alerts.log doesn't exist yet
+      }
+    }
+
+</body>
+</html>
