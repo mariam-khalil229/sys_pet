@@ -1,4 +1,3 @@
-cat <<'EOF' > guard/guard.sh
 #!/bin/bash
 
 WATCH_FILE="guard/watched.txt"
@@ -63,4 +62,3 @@ while true; do
   was_scared="$scared"
   sleep 4
 done
-EOF
