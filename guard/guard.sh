@@ -1,3 +1,4 @@
+cat <<'EOF' > guard/guard.sh
 #!/bin/bash
 
 WATCH_FILE="guard/watched.txt"
@@ -7,7 +8,7 @@ GUARD_JSON="web/guard.json"
 ALERTS_LOG="web/alerts.log"
 CPU_LIMIT=80
 
-mkdir -p guard web # create el folders lw msh mawgoda 
+mkdir -p guard web
 
 if [ ! -f "$WATCH_FILE" ]; then
   echo "Kip's secret treasure log" > "$WATCH_FILE"
@@ -54,10 +55,12 @@ while true; do
 
   if [ "$scared" = "true" ] && [ "$was_scared" = "false" ]; then
     echo "[$now] GUARD: $reason" >> "$ALERTS_LOG"
+    if command -v notify-send >/dev/null 2>&1; then
+      notify-send "Kip Guard Alert" "$reason" 2>/dev/null || true
+    fi
   fi
 
   was_scared="$scared"
   sleep 4
 done
-```[cite: 1, 2, 10, 152, 153, 186, 220]
-
+EOF
