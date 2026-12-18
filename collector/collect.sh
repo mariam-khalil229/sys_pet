@@ -1,5 +1,5 @@
 #!/bin/bash
-# Measures the Windows host every INTERVAL seconds from WSL.
+# Measures the system every INTERVAL seconds from WSL.
 
 # Find the project folder and load settings
 SCRIPT_DIR=$(dirname "$0")
@@ -32,47 +32,61 @@ alert() {
 send_to_influx() {
   if [ -n "$INFLUX_URL" ] && [ -n "$INFLUX_TOKEN" ]; then
     line="syspet,host=windows cpu=${cpu},mem=${mem},disk=${disk},load=${load},temp=${temp},net=${net}"
-    curl -s -X POST "${INFLUX_URL}/api/v2/write?org=${INFLUX_ORG}&bucket=${INFLUX_BUCKET}&precision=s" \
-      -H "Authorization: Token ${INFLUX_TOKEN}" \
-      -H "Content-Type: text/plain; charset=utf-8" \
+    curl --silent --request POST \
+      "${INFLUX_URL}/api/v2/write?org=${INFLUX_ORG}&bucket=${INFLUX_BUCKET}&precision=s" \
+      --header "Authorization: Token ${INFLUX_TOKEN}" \
+      --header "Content-Type: text/plain; charset=utf-8" \
       --data-raw "$line" > /dev/null
   fi
 }
 
-# Function to read Windows CPU usage percentage
+# Function to read WSL CPU usage percentage from /proc/stat
 cpu_usage() {
-  val=$(powershell.exe -NoProfile -Command "[int](Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average" 2>/dev/null | tr -d '\r')
-  if [ -z "$val" ]; then
-    val=0
+  # first line of /proc/stat: cpu user nice system idle ...
+  read label user nice system idle rest < /proc/stat
+  total1=$((user + nice + system + idle))
+  idle1=$idle
+
+  sleep 1
+
+  read label user nice system idle rest < /proc/stat
+  total2=$((user + nice + system + idle))
+  idle2=$idle
+
+  total=$((total2 - total1))
+  idle=$((idle2 - idle1))
+
+  if [ "$total" -le 0 ]; then
+    echo "0"
+  else
+    echo $(( (total - idle) * 100 / total ))
   fi
-  echo "$val"
 }
 
-# Function to read Windows RAM usage percentage
+# Function to read WSL RAM usage percentage
 mem_usage() {
-  val=$(powershell.exe -NoProfile -Command '$os = Get-CimInstance Win32_OperatingSystem; [int](($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) * 100 / $os.TotalVisibleMemorySize)' 2>/dev/null | tr -d '\r')
-  if [ -z "$val" ]; then
+  total=$(free | grep Mem | tr -s ' ' | cut -d' ' -f2)
+  avail=$(free | grep Mem | tr -s ' ' | cut -d' ' -f7)
+  if [ -z "$total" ] || [ "$total" -eq 0 ] || [ -z "$avail" ]; then
     val=0
+  else
+    val=$(( (total - avail) * 100 / total ))
   fi
   echo "$val"
 }
 
-# Function to read Windows processor queue length (closest equivalent to load average)
+# Function to read WSL 1-minute load average as an integer
 win_load() {
-  val=$(powershell.exe -NoProfile -Command "(Get-CimInstance Win32_PerfFormattedData_PerfOS_System).ProcessorQueueLength" 2>/dev/null | tr -d '\r')
+  val=$(cat /proc/loadavg | cut -d'.' -f1)
   if [ -z "$val" ]; then
     val=0
   fi
   echo "$val"
 }
 
-# Function to read Windows download speed in KB/s (excluding virtual adapters)
+# Function to count active TCP/UDP connections using ss
 win_net() {
-  val=$(powershell.exe -NoProfile -Command '
-    $ifaces = Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
-      Where-Object { $_.Name -notmatch "Loopback|vEthernet|WSL|Hyper-V|isatap|Teredo|WAN Miniport" }
-    [int](($ifaces | Measure-Object -Property BytesReceivedPersec -Sum).Sum / 1024)
-  ' 2>/dev/null | tr -d '\r')
+  val=$(ss -tun | tail -n +2 | wc -l)
   if [ -z "$val" ]; then
     val=0
   fi
@@ -115,7 +129,7 @@ while true; do
   now=$(date '+%F %T')
   cpu=$(cpu_usage)
   mem=$(mem_usage)
-  disk=$(df /mnt/c | awk 'NR==2 {gsub("%","",$5); print $5}')
+  disk=$(df --output=pcent / | tail -n 1 | tr -d ' %')
   load=$(win_load)
   temp=$(win_temp)
   net=$(win_net)
@@ -154,9 +168,9 @@ while true; do
     load_state="ok"
   fi
 
-  if [ "$net" -ge "$NET_HIGH" ]; then
+if [ "$net" -ge "$NET_HIGH" ]; then
     if [ "$net_state" = "ok" ]; then
-      alert "Heavy traffic near my port: ${net} KB/s"
+      alert "Heavy traffic near my port: ${net} connections"
     fi
     net_state="high"
   else
