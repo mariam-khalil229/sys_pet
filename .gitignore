@@ -8,4 +8,9 @@ web/alerts.log
 web/report.html
 web/report.css
 web/*.tmp
+guard/.auth_seen
+guard/auth_test.log
+guard/baseline_ports.txt
+guard/watched.hash
+guard/watched.txt.backup
 .env
