@@ -2,7 +2,7 @@ const KIP_MOODS = {
   happy:    { face: "( ^_^ )",  say: "Currents look smooth today." },
   sleeping: { face: "( u_u )",  say: "Drifting in the deep... wake me anytime." },
   tired:    { face: "( o_o )",  say: "I'm so tired..." },
-  hungry:   { face: "( >_< )",  say: "I'm so hungry..." },
+  hungry:   { face: "( o_O )~",  say: "I'm so hungry..." },
   feverish: { face: "( >_< )",  say: "I have a fever..." },
   scared:   { face: "( O_O )!", say: "Something weird is near my port!" },
   worried:  { face: "( ._. )?", say: "Currents feel odd... storm in 30 min?" },
