@@ -19,7 +19,7 @@ mkdir -p "$ROOT/history" "$ROOT/web"
 
 # Create the CSV header if the history file does not exist yet
 if [ ! -f "$HISTORY" ]; then
-  echo "time,cpu,mem,disk,load,temp,net" > "$HISTORY"
+  echo "time,cpu,mem,disk,load,temp,net_down,net_up" > "$HISTORY"
 fi
 
 # Function to append a timestamped alert message
@@ -31,7 +31,7 @@ alert() {
 # Function to send one reading to InfluxDB (skipped if .env is missing)
 send_to_influx() {
   if [ -n "$INFLUX_URL" ] && [ -n "$INFLUX_TOKEN" ]; then
-    line="syspet,host=windows cpu=${cpu},mem=${mem},disk=${disk},load=${load},temp=${temp},net=${net}"
+    line="syspet,host=windows cpu=${cpu},mem=${mem},disk=${disk},load=${load},temp=${temp},net_down=${net_down},net_up=${net_up}"
     curl --silent --request POST \
       "${INFLUX_URL}/api/v2/write?org=${INFLUX_ORG}&bucket=${INFLUX_BUCKET}&precision=s" \
       --header "Authorization: Token ${INFLUX_TOKEN}" \
@@ -84,13 +84,26 @@ win_load() {
   echo "$val"
 }
 
-# Function to count active TCP/UDP connections using ss
+# Function to read WSL download and upload speeds in KB/s (bytes in 1 second)
 win_net() {
-  val=$(ss -tun | tail -n +2 | wc -l)
-  if [ -z "$val" ]; then
-    val=0
+  iface=$(ip -4 route show default | cut -d' ' -f5)
+  if [ -z "$iface" ]; then
+    iface="eth0"
   fi
-  echo "$val"
+
+  line1=$(grep " $iface:" /proc/net/dev | tr -s ' ')
+  rx1=$(echo "$line1" | cut -d' ' -f3)
+  tx1=$(echo "$line1" | cut -d' ' -f11)
+
+  sleep 1
+
+  line2=$(grep " $iface:" /proc/net/dev | tr -s ' ')
+  rx2=$(echo "$line2" | cut -d' ' -f3)
+  tx2=$(echo "$line2" | cut -d' ' -f11)
+
+  down=$(( (rx2 - rx1) / 1024 ))
+  up=$(( (tx2 - tx1) / 1024 ))
+  echo "$down $up"
 }
 
 # Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
@@ -123,7 +136,8 @@ win_temp() {
 cpu_state="ok"
 disk_state="ok"
 load_state="ok"
-net_state="ok"
+net_down_state="ok"
+net_up_state="ok"
 
 while true; do
   now=$(date '+%F %T')
@@ -132,10 +146,10 @@ while true; do
   disk=$(df --output=pcent / | tail -n 1 | tr -d ' %')
   load=$(win_load)
   temp=$(win_temp)
-  net=$(win_net)
+  read net_down net_up <<< "$(win_net)"
 
   # 1) Save to the history CSV file
-  echo "$now,$cpu,$mem,$disk,$load,$temp,$net" >> "$HISTORY"
+  echo "$now,$cpu,$mem,$disk,$load,$temp,$net_down,$net_up" >> "$HISTORY"
 
   # 1b) Send the same reading to InfluxDB
   send_to_influx
@@ -168,22 +182,31 @@ while true; do
     load_state="ok"
   fi
 
-if [ "$net" -ge "$NET_HIGH" ]; then
-    if [ "$net_state" = "ok" ]; then
-      alert "Heavy traffic near my port: ${net} connections"
+  if [ "$net_down" -ge "$NET_DOWN_HIGH" ]; then
+    if [ "$net_down_state" = "ok" ]; then
+      alert "Heavy download traffic near my port: ${net_down} KB/s"
     fi
-    net_state="high"
+    net_down_state="high"
   else
-    net_state="ok"
+    net_down_state="ok"
+  fi
+
+  if [ "$net_up" -ge "$NET_UP_HIGH" ]; then
+    if [ "$net_up_state" = "ok" ]; then
+      alert "Heavy upload traffic near my port: ${net_up} KB/s"
+    fi
+    net_up_state="high"
+  else
+    net_up_state="ok"
   fi
 
   # 3) Write status.json for the web page
-  printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net":%d,' \
-    "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net" > "$STATUS.tmp"
+  printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net_down":%d,"net_up":%d,' \
+    "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net_down" "$net_up" > "$STATUS.tmp"
   printf '"pet":"%s","cpu_tired":%d,"load_tired":%d,"disk_hungry":%d,' \
     "$PET_NAME" "$CPU_TIRED" "$LOAD_TIRED" "$DISK_HUNGRY" >> "$STATUS.tmp"
-  printf '"temp_fever":%d,"net_high":%d,"sleep_cpu":%d}\n' \
-    "$TEMP_FEVER" "$NET_HIGH" "$SLEEP_CPU" >> "$STATUS.tmp"
+  printf '"temp_fever":%d,"net_down_high":%d,"net_up_high":%d,"sleep_cpu":%d}\n' \
+    "$TEMP_FEVER" "$NET_DOWN_HIGH" "$NET_UP_HIGH" "$SLEEP_CPU" >> "$STATUS.tmp"
   mv "$STATUS.tmp" "$STATUS"
 
   sleep "$INTERVAL"
