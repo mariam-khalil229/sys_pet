@@ -1,7 +1,7 @@
 PET_NAME="Kip"
 INTERVAL=5              # seconds between measurements
 CPU_TIRED=50            # CPU % at or above this -> tired
-LOAD_TIRED=15            # load average at or above this -> tired
+LOAD_TIRED=15           # load average at or above this -> tired
 DISK_HUNGRY=100         # disk used % at or above this -> hungry
 TEMP_FEVER=85          # temperature in C -> feverish
 MEMORY=7                # memory used % at or above this -> tired

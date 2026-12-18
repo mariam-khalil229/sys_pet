@@ -8,14 +8,16 @@
 <body class="happy">
   <div id="bg-layer" aria-hidden="true"></div>
 
-  <div class="page-wrap">
+    <div class="page-wrap">
+    <button id="bgm-toggle" type="button" onclick="toggleBgm()">Music: ON</button>
     <aside class="sidebar" aria-label="System telemetry">
-  <!-- Tabs -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('live', this)">Live Pet</button>
-    <button class="tab-btn" onclick="showTab('history', this)">History</button>
-    <button class="tab-btn" onclick="showTab('report', this)">1h Report</button>
-  </div>
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('live', this)">Live Pet</button>
+        <button class="tab-btn" onclick="showTab('history', this)">History</button>
+        <button class="tab-btn" onclick="showTab('report', this)">1h Report</button>
+      </div>
+
 
   <!-- Tab 1: Live Pet -->
   <div id="tab-live" class="tab-panel active">
@@ -89,7 +91,6 @@
     </div>
   </div>
 </aside>
-
 
     <main class="ocean-stage">
       <header class="kip-header">
