@@ -20,6 +20,7 @@
 
     let currentAudio = null;
     let lastMood = "";
+    let pendingMood = null;
 
     function playSound(mood) {
       if (currentAudio) {
@@ -32,8 +33,25 @@
       const audio = new Audio(MP3_FILES[mood]);
       audio.volume = 0.7;
       currentAudio = audio;
-      audio.play().catch(() => {});
+      audio.play()
+        .then(() => {
+          pendingMood = null;
+        })
+        .catch((err) => {
+          pendingMood = mood;
+          console.warn("Audio blocked or failed for", mood, MP3_FILES[mood], err);
+        });
     }
+
+    function unlockAudio() {
+      if (pendingMood) {
+        const moodToPlay = pendingMood;
+        pendingMood = null;
+        playSound(moodToPlay);
+      }
+    }
+    document.addEventListener("click", unlockAudio, {once: true});
+    document.addEventListener("keydown", unlockAudio, {once: true});
 
     function setMood(mood) {
       document.body.className = mood;
@@ -42,7 +60,10 @@
       document.getElementById("say").textContent  = KIP_MOODS[mood].say;
       document.querySelectorAll(".face, .acc").forEach(el =>
         el.classList.toggle("show", el.dataset.mood === mood));
-      if (lastMood && mood !== lastMood) playSound(mood);
+        
+      if (mood !== lastMood) {
+        playSound(mood);
+      }
       lastMood = mood;
     }
 
