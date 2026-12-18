@@ -111,7 +111,7 @@ win_net() {
 
 # Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
 win_temp() {
-  latest=$(ls -t /home/mariam/sys_pet/*.csv 2> /dev/null | head -n 1)
+  latest=$(ls -t /home/mariam/SysPetTemp/*.csv 2> /dev/null | head -n 1)
   if [ -z "$latest" ] || [ ! -f "$latest" ]; then
     echo "-1"
     return
