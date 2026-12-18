@@ -18,54 +18,40 @@ const MP3_FILES = {
   worried:  "Sound/worried.mp3",
 };
 
-    let currentAudio = null;
-    let lastMood = "";
-    let pendingMood = null;
+let currentAudio = null;
+let lastMood = "";
+let pendingMood = null;
 
-    function playSound(mood) {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        currentAudio = null;
-      }
-      if (!MP3_FILES[mood]) return;
+function playSound(mood) {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  if (!MP3_FILES[mood]) return;
 
-      const audio = new Audio(MP3_FILES[mood]);
-      audio.volume = 0.7;
-      currentAudio = audio;
-      audio.play()
-        .then(() => {
-          pendingMood = null;
-        })
-        .catch((err) => {
-          pendingMood = mood;
-          console.warn("Audio blocked or failed for", mood, MP3_FILES[mood], err);
-        });
-    }
+  const audio = new Audio(MP3_FILES[mood]);
+  audio.volume = 0.7;
+  currentAudio = audio;
+  audio.play()
+    .then(() => {
+      pendingMood = null;
+    })
+    .catch((err) => {
+      pendingMood = mood;
+      console.warn("Audio blocked or failed for", mood, MP3_FILES[mood], err);
+    });
+}
 
-    function unlockAudio() {
-      if (pendingMood) {
-        const moodToPlay = pendingMood;
-        pendingMood = null;
-        playSound(moodToPlay);
-      }
-    }
-    document.addEventListener("click", unlockAudio, {once: true});
-    document.addEventListener("keydown", unlockAudio, {once: true});
-
-    function setMood(mood) {
-      document.body.className = mood;
-      document.getElementById("mood").textContent = mood.toUpperCase();
-      document.getElementById("face").textContent = KIP_MOODS[mood].face;
-      document.getElementById("say").textContent  = KIP_MOODS[mood].say;
-      document.querySelectorAll(".face, .acc").forEach(el =>
-        el.classList.toggle("show", el.dataset.mood === mood));
-        
-      if (mood !== lastMood) {
-        playSound(mood);
-      }
-      lastMood = mood;
-    }
+function unlockAudio() {
+  if (pendingMood) {
+    const moodToPlay = pendingMood;
+    pendingMood = null;
+    playSound(moodToPlay);
+  }
+}
+document.addEventListener("click", unlockAudio, { once: true });
+document.addEventListener("keydown", unlockAudio, { once: true });
 
 function setMood(mood) {
   document.body.className = mood;
@@ -74,7 +60,10 @@ function setMood(mood) {
   document.getElementById("say").textContent  = KIP_MOODS[mood].say;
   document.querySelectorAll(".face, .acc").forEach(el =>
     el.classList.toggle("show", el.dataset.mood === mood));
-  if (lastMood && mood !== lastMood) playSound(mood);
+
+  if (mood !== lastMood) {
+    playSound(mood);
+  }
   lastMood = mood;
 }
 
@@ -109,7 +98,9 @@ function pickMoodFromVitals(data) {
   if (data.temp != null && data.temp !== -1 && data.temp_fever != null && data.temp >= data.temp_fever) {
     return "feverish";
   }
-  if (data.net != null && data.net_high != null && data.net >= data.net_high) {
+  const highDown = data.net_down != null && data.net_down_high != null && data.net_down >= data.net_down_high;
+  const highUp = data.net_up != null && data.net_up_high != null && data.net_up >= data.net_up_high;
+  if (highDown || highUp) {
     return "feverish";
   }
   if (data.disk != null && data.disk_hungry != null && data.disk >= data.disk_hungry) {
@@ -206,10 +197,13 @@ async function updateSidebar() {
       const loadVal = document.getElementById("load-val");
       if (loadVal) loadVal.textContent = data.load;
     }
-    if (data.net != null) {
+    if (data.net_down != null || data.net_up != null) {
       const netVal = document.getElementById("net-val");
-      if (netVal) netVal.textContent = data.net + " KB/s";
+      if (netVal) {
+        netVal.textContent = `↓ ${data.net_down ?? 0} / ↑ ${data.net_up ?? 0} KB/s`;
+      }
     }
+
     if (data.temp != null) {
       const tempVal = document.getElementById("temp-val");
       if (tempVal) {
@@ -230,10 +224,13 @@ async function updateSidebar() {
       const loadDetail = document.getElementById("load-detail");
       if (loadDetail) loadDetail.textContent = "Tired limit: " + data.load_tired;
     }
-    if (data.net_high != null) {
+    if (data.net_down_high != null || data.net_up_high != null) {
       const netDetail = document.getElementById("net-detail");
-      if (netDetail) netDetail.textContent = "Fever limit: " + data.net_high + " KB/s";
+      if (netDetail) {
+        netDetail.textContent = `Limit: ↓${data.net_down_high ?? "--"} / ↑${data.net_up_high ?? "--"} KB/s`;
+      }
     }
+
     if (data.temp_fever != null) {
       const tempDetail = document.getElementById("temp-detail");
       if (tempDetail) {
