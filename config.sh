@@ -5,4 +5,4 @@ LOAD_TIRED=2         # load average at or above this -> tired
 DISK_HUNGRY=100         # disk used % at or above this -> hungry
 TEMP_FEVER=75           # temperature in C -> feverish
 SLEEP_CPU=5             # CPU % below this for a few minutes -> sleeping
-NET_HIGH=1000
+NET_HIGH=50
