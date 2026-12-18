@@ -18,22 +18,54 @@ const MP3_FILES = {
   worried:  "Sound/worried.mp3",
 };
 
-let currentAudio = null;
-let lastMood = "";
+    let currentAudio = null;
+    let lastMood = "";
+    let pendingMood = null;
 
-function playSound(mood) {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
-  }
-  if (!MP3_FILES[mood]) return;
+    function playSound(mood) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if (!MP3_FILES[mood]) return;
 
-  const audio = new Audio(MP3_FILES[mood]);
-  audio.volume = 0.7;
-  currentAudio = audio;
-  audio.play().catch(() => {});
-}
+      const audio = new Audio(MP3_FILES[mood]);
+      audio.volume = 0.7;
+      currentAudio = audio;
+      audio.play()
+        .then(() => {
+          pendingMood = null;
+        })
+        .catch((err) => {
+          pendingMood = mood;
+          console.warn("Audio blocked or failed for", mood, MP3_FILES[mood], err);
+        });
+    }
+
+    function unlockAudio() {
+      if (pendingMood) {
+        const moodToPlay = pendingMood;
+        pendingMood = null;
+        playSound(moodToPlay);
+      }
+    }
+    document.addEventListener("click", unlockAudio, {once: true});
+    document.addEventListener("keydown", unlockAudio, {once: true});
+
+    function setMood(mood) {
+      document.body.className = mood;
+      document.getElementById("mood").textContent = mood.toUpperCase();
+      document.getElementById("face").textContent = KIP_MOODS[mood].face;
+      document.getElementById("say").textContent  = KIP_MOODS[mood].say;
+      document.querySelectorAll(".face, .acc").forEach(el =>
+        el.classList.toggle("show", el.dataset.mood === mood));
+        
+      if (mood !== lastMood) {
+        playSound(mood);
+      }
+      lastMood = mood;
+    }
 
 function setMood(mood) {
   document.body.className = mood;
