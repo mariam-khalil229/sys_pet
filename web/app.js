@@ -18,9 +18,55 @@ const MP3_FILES = {
   worried:  "Sound/worried.mp3",
 };
 
+const BGM_FILE = "Sound/bgm.mp3";
+const BGM_VOLUME = 0.25;
+const MEM_TIRED = 7;
+
 let currentAudio = null;
 let lastMood = "";
 let pendingMood = null;
+
+let bgmAudio = null;
+let bgmEnabled = true;
+let bgmNeedsUnlock = false;
+
+function syncBgmButton() {
+  const btn = document.getElementById("bgm-toggle");
+  if (!btn) return;
+  btn.textContent = bgmEnabled ? "Music: ON" : "Music: OFF";
+  btn.setAttribute("aria-pressed", String(bgmEnabled));
+}
+
+function startBgm() {
+  if (!bgmEnabled) return;
+  if (!bgmAudio) {
+    bgmAudio = new Audio(BGM_FILE);
+    bgmAudio.loop = true;
+    bgmAudio.volume = BGM_VOLUME;
+  }
+  bgmAudio.play()
+    .then(() => {
+      bgmNeedsUnlock = false;
+    })
+    .catch((err) => {
+      bgmNeedsUnlock = true;
+      console.warn("BGM blocked or failed:", BGM_FILE, err);
+    });
+}
+
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  syncBgmButton();
+
+  if (!bgmEnabled) {
+    bgmNeedsUnlock = false;
+    if (bgmAudio) {
+      bgmAudio.pause();
+    }
+    return;
+  }
+  startBgm();
+}
 
 function playSound(mood) {
   if (currentAudio) {
@@ -48,6 +94,9 @@ function unlockAudio() {
     const moodToPlay = pendingMood;
     pendingMood = null;
     playSound(moodToPlay);
+  }
+  if (bgmEnabled && (bgmNeedsUnlock || !bgmAudio || bgmAudio.paused)) {
+    startBgm();
   }
 }
 document.addEventListener("click", unlockAudio, { once: true });
@@ -106,8 +155,10 @@ function pickMoodFromVitals(data) {
   if (data.disk != null && data.disk_hungry != null && data.disk >= data.disk_hungry) {
     return "hungry";
   }
+  const memTired = data.mem_tired ?? MEM_TIRED;
   if ((data.cpu != null && data.cpu_tired != null && data.cpu >= data.cpu_tired) ||
-      (data.load != null && data.load_tired != null && data.load >= data.load_tired)) {
+      (data.load != null && data.load_tired != null && data.load >= data.load_tired) ||
+      (data.mem != null && data.mem >= memTired)) {
     return "tired";
   }
   if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
@@ -216,6 +267,8 @@ async function updateSidebar() {
       const cpuDetail = document.getElementById("cpu-detail");
       if (cpuDetail) cpuDetail.textContent = "Tired threshold: " + data.cpu_tired + "%";
     }
+    const memDetail = document.getElementById("mem-detail");
+    if (memDetail) memDetail.textContent = "Tired threshold: " + (data.mem_tired ?? MEM_TIRED) + "%";
     if (data.disk_hungry != null) {
       const diskDetail = document.getElementById("disk-detail");
       if (diskDetail) diskDetail.textContent = "Hungry threshold: " + data.disk_hungry + "%";
@@ -301,6 +354,9 @@ async function updateHistory() {
     box.textContent = "History view will go here once history.csv is ready.";
   }
 }
+
+syncBgmButton();
+startBgm();
 
 updatePrediction();
 updateHistory();

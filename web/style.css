@@ -30,6 +30,33 @@ body {
   background-image: url("background/night.png");
 }
 
+
+#bgm-toggle {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(12, 26, 42, 0.88);
+  color: #e8f6ff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s, transform 0.1s;
+}
+
+/* On narrow/zoomed panes, drop it below the top edge so it stops covering .tabs */
+@media (max-width: 900px) {
+  #bgm-toggle {
+    top: auto;
+    bottom: 18px;
+    right: 18px;
+  }
+}
+
 /* Left sidebar + main floating krill area */
 .page-wrap {
   display: flex;
