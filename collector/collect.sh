@@ -40,7 +40,6 @@ send_to_influx() {
   fi
 }
 
-# Function to read WSL CPU usage percentage from /proc/stat
 cpu_usage() {
   # first line of /proc/stat: cpu user nice system idle ...
   read label user nice system idle rest < /proc/stat
@@ -57,9 +56,13 @@ cpu_usage() {
   idle=$((idle2 - idle1))
 
   if [ "$total" -le 0 ]; then
-    echo "0"
+    echo "1"
   else
-    echo $(( (total - idle) * 100 / total ))
+    val=$(( (total - idle) * 100 / total ))
+    if [ "$val" -lt 1 ]; then
+      val=1
+    fi
+    echo "$val"
   fi
 }
 
@@ -108,8 +111,8 @@ win_net() {
 
 # Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
 win_temp() {
-  latest=$(ls -t /mnt/c/SysPetTemp/*.csv 2>/dev/null | head -n 1)
-  if [ -z "$latest" ] || [ ! -r "$latest" ]; then
+  latest=$(ls -t /home/mariam/sys_pet/*.csv 2> /dev/null | head -n 1)
+  if [ -z "$latest" ] || [ ! -f "$latest" ]; then
     echo "-1"
     return
   fi
@@ -125,7 +128,7 @@ win_temp() {
   fi
 
   val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
-  if [ -n "$val" ] && [ "$val" -eq "$val" ] 2>/dev/null; then
+  if [ ! -z "$val" ] && [ "$val" -eq "$val" ] 2> /dev/null; then
     echo $((val / 1000))
   else
     echo "-1"
