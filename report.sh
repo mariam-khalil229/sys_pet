@@ -1,4 +1,3 @@
-#!/bin/bash
 # report.sh - generates web/report.html from the last hour of history/history.csv
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
