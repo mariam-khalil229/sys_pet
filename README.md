@@ -3,9 +3,9 @@ Team: Mariam Khalil (mariam-khalil229), Nour Sherif (nour-sherif1), Hana Hamdy (
 
 ## Who owns what
 - Senses (collector): Mariam Khalil (mariam-khalil229)
-- Face (web, Git):   Nour Sherif (nour-sherif1)
-- Brain:             Mariam Khalil / team (confirm exact owner)
-- Guard dog:         Mariam Khalil / team (confirm exact owner)
+- Face (web, Git):    Nour Sherif (nour-sherif1)
+- Brain:              Hana Hamdy (hana28414)
+- Guard dog:          Hana Hamdy (hana28414)
 
 ## Who drew which face
 happy, sleeping: Mariam Khalil    
