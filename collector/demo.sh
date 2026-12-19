@@ -2,6 +2,8 @@
 # Interactive stress test / demo script for sys_pet (collect.sh + guard.sh + brain.sh)
 
 DURATION=20
+LOAD_DURATION=60
+BETWEEN_WAIT=5
 
 # Find the project folder (works from the project root or from a sub folder)
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -12,6 +14,10 @@ WATCH_FILE="$ROOT/guard/watched.txt"
 AUTH_LOG="$ROOT/guard/auth_test.log"
 HISTORY_FILE="$ROOT/history/history.csv"
 PREDICTION_FILE="$ROOT/web/prediction.json"
+TMP_DISK="$ROOT/.sys_pet_disk_test.bin"
+
+# Always clean up the disk test file and any background jobs on exit or Ctrl+C
+trap 'kill $(jobs -p) 2>/dev/null; rm -f "$TMP_DISK"' EXIT INT TERM
 
 while true; do
   echo ""
@@ -25,7 +31,8 @@ while true; do
   echo "7) Guard: failed logins"
   echo "8) Guard: unknown busy process"
   echo "9) Brain: rising CPU prediction"
-  echo "10) Run all in a row"
+  echo "10) Disk spike (3 GB write + usage)"
+  echo "11) Run all in a row"
   echo "0) Exit"
   read -p "Choose a test: " choice
 
@@ -35,17 +42,17 @@ while true; do
   fi
 
   tests=("$choice")
-  if [ "$choice" = "10" ]; then
-    tests=(1 2 3 4 5 6 7 8 9)
+  if [ "$choice" = "11" ]; then
+    tests=(1 2 3 4 5 6 7 8 9 10)
   fi
 
   for t in "${tests[@]}"; do
     if [ "$t" = "1" ]; then
-      echo ">>> CPU & Load for ${DURATION}s..."
-      for i in $(seq 1 $(nproc)); do
+      echo ">>> CPU & Load (12 workers) for ${LOAD_DURATION}s..."
+      for i in $(seq 1 12); do
         yes > /dev/null &
       done
-      sleep "$DURATION"
+      sleep "$LOAD_DURATION"
       kill $(jobs -p)
       wait
       echo ">>> Done."
@@ -122,8 +129,25 @@ EOF
       mv /tmp/hist.bak "$HISTORY_FILE"
       echo ">>> Done (real history.csv restored)."
 
+    elif [ "$t" = "10" ]; then
+      free_mb=$(df -Pm "$ROOT" | awk 'NR==2 {print $4}')
+      if [ "$free_mb" -lt 4096 ]; then
+        echo ">>> Skipping disk test: only ${free_mb} MB free on $ROOT (need at least 4096 MB)."
+      else
+        echo ">>> Disk spike (3 GB) for ${DURATION}s..."
+        dd if=/dev/zero of="$TMP_DISK" bs=1M count=3072 conv=fdatasync status=none
+        sleep "$DURATION"
+        rm -f "$TMP_DISK"
+        echo ">>> Done (temp file removed)."
+      fi
+
     else
       echo "Invalid option."
+    fi
+
+    if [ "$choice" = "11" ] && [ "$t" != "10" ]; then
+      echo ">>> Waiting ${BETWEEN_WAIT}s before next test..."
+      sleep "$BETWEEN_WAIT"
     fi
   done
 done
