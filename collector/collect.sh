@@ -124,17 +124,19 @@ win_net() {
   echo "$down $up"
 }
 
-# Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
+# read the temperature from a file (prints -1 if the file is missing or not a number)
 win_temp() {
-  local f="${TEMP_FILE:-/mnt/c/SysPetTemp/temp.txt}"
-  if [ -r "$f" ]; then
-    val=$(tr -d '[:space:]' < "$f")
-    if [[ "$val" =~ ^-?[0-9]+$ ]]; then
-      echo "$val"
-      return
+  temp=-1
+  latest=$(ls -t "$TEMP_DIR"/*.csv 2> /dev/null | head -n 1)
+
+  if [ -f "$latest" ]; then
+    val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
+    if [ "$val" -eq "$val" ] 2> /dev/null; then
+      temp=$((val / 1000))
     fi
   fi
-  echo "-1"
+
+  echo "$temp"
 }
 
 # Track previous alert states so the log is not spammed
