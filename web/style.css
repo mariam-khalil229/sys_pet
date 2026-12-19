@@ -48,6 +48,30 @@ body {
   transition: background 0.2s, border-color 0.2s, transform 0.1s;
 }
 
+/* ===== Report takes over the page ===== */
+/* ===== Report takes over the page ===== */
+#report-frame {
+  display: block;
+  width: 100%;
+  height: 100vh;          /* JS resizes it to the report's real height, so nothing is cut off */
+  border: 0;
+  background: transparent;
+}
+
+.page-wrap.report-mode { display: block; }
+.page-wrap.report-mode .ocean-stage { display: none; }
+.page-wrap.report-mode .tabs { display: none; }       /* no tab buttons on the report */
+.page-wrap.report-mode .sidebar {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
 /* On narrow/zoomed panes, drop it below the top edge so it stops covering .tabs */
 @media (max-width: 900px) {
   #bgm-toggle {
@@ -338,6 +362,20 @@ body {
   stroke-linejoin: round;
   transition: fill 0.35s ease, stroke 0.35s ease;
 }
+
+body:has(.page-wrap.report-mode) {
+  padding: 0;
+}
+
+.page-wrap.report-mode {
+  gap: 0;
+}
+
+.page-wrap.report-mode #report-frame {
+  display: block;
+  border-radius: 0;
+}
+
 .segment-line { fill: none; stroke-width: 2.6; opacity: 0.72; }
 .antenna      { fill: url(#ant-grad); stroke-width: 2.5; }
 .ant-rib      { fill: none; stroke: rgba(255, 255, 255, 0.48); stroke-width: 1.4; }

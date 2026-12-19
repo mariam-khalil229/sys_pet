@@ -2,7 +2,7 @@ const KIP_MOODS = {
   happy:    { face: "( ^_^ )",  say: "Currents look smooth today." },
   sleeping: { face: "( u_u )",  say: "Drifting in the deep... wake me anytime." },
   tired:    { face: "( o_o )",  say: "I'm so tired..." },
-  hungry:   { face: "( o_O )~",  say: "I'm so hungry..." },
+  hungry:   { face: "( o_O )~", say: "I'm so hungry..." },
   feverish: { face: "( >_< )",  say: "I have a fever..." },
   scared:   { face: "( O_O )!", say: "Something weird is near my port!" },
   worried:  { face: "( ._. )?", say: "Currents feel odd... storm in 30 min?" },
@@ -20,7 +20,9 @@ const MP3_FILES = {
 
 const BGM_FILE = "Sound/bgm.mp3";
 const BGM_VOLUME = 0.25;
-const MEM_TIRED = 7;
+
+const SLEEP_IDLE_MS = 5 * 60 * 1000; // 5 minutes
+let idleSince = null;
 
 let currentAudio = null;
 let lastMood = "";
@@ -127,23 +129,88 @@ function updateBackground(now = new Date()) {
   bg.classList.toggle("night", !isDay);
 }
 
-function showTab(tabName, clickedBtn) {
-  // Hide all tab panels first
-  document.querySelectorAll(".tab-panel").forEach(panel => {
-    panel.classList.remove("active");
-  });
+// ===== Tabs & Embedded 1h Report =====
+const reportFrame = document.getElementById("report-frame");
 
-  // Remove the green active highlight from all tab buttons
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  // Show only the selected panel and highlight its button
-  document.getElementById("tab-" + tabName).classList.add("active");
-  clickedBtn.classList.add("active");
+function fitReport() {
+  if (!reportFrame) return;
+  try {
+    reportFrame.style.height = "100vh"; // reset first, so it can also shrink
+    const h = reportFrame.contentDocument.documentElement.scrollHeight;
+    reportFrame.style.height = Math.max(h, window.innerHeight) + "px"; // never smaller than the screen
+  } catch { /* ignore */ }
 }
 
+function loadReport() {
+  if (!reportFrame) return;
+  reportFrame.src = "report.html?t=" + Date.now();
+}
+
+function showTab(tabName, clickedBtn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+
+  const panel = document.getElementById("tab-" + tabName);
+  if (panel) panel.classList.add("active");
+  if (clickedBtn) clickedBtn.classList.add("active");
+
+  const isReport = tabName === "report";
+  const pageWrap = document.querySelector(".page-wrap");
+  if (pageWrap) pageWrap.classList.toggle("report-mode", isReport);
+  if (isReport) {
+    loadReport();
+    fitReport();
+  }
+}
+
+function backToKip() {
+  showTab("live", document.querySelector(".tab-btn"));
+}
+
+if (reportFrame) {
+  reportFrame.addEventListener("load", () => {
+    try {
+      const doc = reportFrame.contentDocument;
+      doc.documentElement.style.background = "transparent";
+      doc.body.style.background = "transparent";
+      const innerBg = doc.getElementById("bg-layer");
+      if (innerBg) innerBg.style.display = "none";
+
+      doc.querySelectorAll("a").forEach((a) => {
+        if (/back/i.test(a.textContent)) {
+          a.href = "#";
+          a.onclick = (ev) => { ev.preventDefault(); backToKip(); };
+        }
+      });
+    } catch { /* ignore */ }
+
+    fitReport();
+    setTimeout(fitReport, 300);
+  });
+}
+
+
+window.addEventListener("resize", fitReport);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.querySelector(".page-wrap.report-mode")) backToKip();
+});
+
+// Keep the report fresh while it is open
+setInterval(() => {
+  if (document.querySelector(".page-wrap.report-mode")) loadReport();
+}, 60000);
+
 function pickMoodFromVitals(data) {
+  const now = Date.now();
+  if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
+    if (idleSince === null) {
+      idleSince = now;
+    }
+  } else {
+    idleSince = null;
+  }
+
   if (data.temp != null && data.temp !== -1 && data.temp_fever != null && data.temp >= data.temp_fever) {
     return "feverish";
   }
@@ -155,13 +222,12 @@ function pickMoodFromVitals(data) {
   if (data.disk != null && data.disk_hungry != null && data.disk >= data.disk_hungry) {
     return "hungry";
   }
-  const memTired = data.mem_tired ?? MEM_TIRED;
   if ((data.cpu != null && data.cpu_tired != null && data.cpu >= data.cpu_tired) ||
       (data.load != null && data.load_tired != null && data.load >= data.load_tired) ||
-      (data.mem != null && data.mem >= memTired)) {
+      (data.mem != null && data.mem_tired != null && data.mem >= data.mem_tired)) {
     return "tired";
   }
-  if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
+  if (idleSince !== null && (now - idleSince) >= SLEEP_IDLE_MS) {
     return "sleeping";
   }
   return "happy";
@@ -254,7 +320,6 @@ async function updateSidebar() {
         netVal.textContent = `↓ ${data.net_down ?? 0} / ↑ ${data.net_up ?? 0} KB/s`;
       }
     }
-
     if (data.temp != null) {
       const tempVal = document.getElementById("temp-val");
       if (tempVal) {
@@ -267,8 +332,10 @@ async function updateSidebar() {
       const cpuDetail = document.getElementById("cpu-detail");
       if (cpuDetail) cpuDetail.textContent = "Tired threshold: " + data.cpu_tired + "%";
     }
-    const memDetail = document.getElementById("mem-detail");
-    if (memDetail) memDetail.textContent = "Tired threshold: " + (data.mem_tired ?? MEM_TIRED) + "%";
+    if (data.mem_tired != null) {
+      const memDetail = document.getElementById("mem-detail");
+      if (memDetail) memDetail.textContent = "Tired threshold: " + data.mem_tired + "%";
+    }
     if (data.disk_hungry != null) {
       const diskDetail = document.getElementById("disk-detail");
       if (diskDetail) diskDetail.textContent = "Hungry threshold: " + data.disk_hungry + "%";
@@ -283,7 +350,6 @@ async function updateSidebar() {
         netDetail.textContent = `Limit: ↓${data.net_down_high ?? "--"} / ↑${data.net_up_high ?? "--"} KB/s`;
       }
     }
-
     if (data.temp_fever != null) {
       const tempDetail = document.getElementById("temp-detail");
       if (tempDetail) {
@@ -331,37 +397,11 @@ async function updatePrediction() {
   }
 }
 
-async function updateHistory() {
-  const box = document.getElementById("history-box");
-  if (!box) return;
-  try {
-    const res = await fetch("history.csv?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error("not found");
-    const text = (await res.text()).trim();
-    const lines = text.split(/\r?\n/);
-    if (lines.length < 2) {
-      box.textContent = "No history entries yet.";
-      return;
-    }
-    const headers = lines[0].split(",");
-    const recent = lines.slice(1).slice(-10).reverse();
-    const headHtml = headers.map((h) => `<th>${h}</th>`).join("");
-    const rowsHtml = recent
-      .map((line) => `<tr>${line.split(",").map((v) => `<td>${v}</td>`).join("")}</tr>`)
-      .join("");
-    box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
-  } catch {
-    box.textContent = "History view will go here once history.csv is ready.";
-  }
-}
-
 syncBgmButton();
 startBgm();
 
 updatePrediction();
-updateHistory();
 setInterval(updatePrediction, 5000);
-setInterval(updateHistory, 10000);
 
 updateSidebar();
 setInterval(updateSidebar, 2000);

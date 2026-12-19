@@ -8,89 +8,75 @@
 <body class="happy">
   <div id="bg-layer" aria-hidden="true"></div>
 
-    <div class="page-wrap">
+  <div class="page-wrap">
     <button id="bgm-toggle" type="button" onclick="toggleBgm()">Music: ON</button>
     <aside class="sidebar" aria-label="System telemetry">
       <!-- Tabs -->
       <div class="tabs">
         <button class="tab-btn active" onclick="showTab('live', this)">Live Pet</button>
-        <button class="tab-btn" onclick="showTab('history', this)">History</button>
         <button class="tab-btn" onclick="showTab('report', this)">1h Report</button>
       </div>
 
+      <!-- Tab 1: Live Pet -->
+      <div id="tab-live" class="tab-panel active">
+        <h3 class="section-label">LIVE SYSTEM VITALS</h3>
+        <div class="vitals-grid">
+          <div class="vital-card">
+            <span class="vital-title">CPU Usage</span>
+            <strong class="vital-value" id="cpu-val">--%</strong>
+            <div class="bar-track"><div class="bar-fill" id="cpu-bar"></div></div>
+            <span class="vital-detail" id="cpu-detail">Tired threshold: --%</span>
+          </div>
 
-  <!-- Tab 1: Live Pet -->
-  <div id="tab-live" class="tab-panel active">
-    <h3 class="section-label">LIVE SYSTEM VITALS</h3>
-    <div class="vitals-grid">
-      <div class="vital-card">
-        <span class="vital-title">CPU Usage</span>
-        <strong class="vital-value" id="cpu-val">--%</strong>
-        <div class="bar-track"><div class="bar-fill" id="cpu-bar"></div></div>
-        <span class="vital-detail" id="cpu-detail">Tired threshold: --%</span>
+          <div class="vital-card">
+            <span class="vital-title">Memory Used</span>
+            <strong class="vital-value" id="mem-val">--%</strong>
+            <div class="bar-track"><div class="bar-fill" id="mem-bar"></div></div>
+            <span class="vital-detail" id="mem-detail">Tired threshold: --%</span>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Root Disk (/)</span>
+            <strong class="vital-value" id="disk-val">--%</strong>
+            <div class="bar-track"><div class="bar-fill" id="disk-bar"></div></div>
+            <span class="vital-detail" id="disk-detail">Hungry threshold: --%</span>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">1-Min Load</span>
+            <strong class="vital-value" id="load-val">--</strong>
+            <span class="vital-detail" id="load-detail">Tired limit: --</span>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Network</span>
+            <strong class="vital-value" id="net-val">--</strong>
+            <span class="vital-detail" id="net-detail">Limit: --</span>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Temperature</span>
+            <strong class="vital-value" id="temp-val">--°C</strong>
+            <span class="vital-detail" id="temp-detail">Fever limit: --°C (-1 = VM/none)</span>
+          </div>
+        </div>
+
+        <h3 class="section-label">THE BRAIN • 30-MINUTE FORECAST</h3>
+        <div class="forecast-box" id="forecast-box">
+          Waiting for prediction.json...
+        </div>
+
+        <h3 class="section-label">RECENT ALERTS (LAST 5)</h3>
+        <ul class="alerts-list" id="alerts-list">
+          <li class="alert-item">No alerts yet</li>
+        </ul>
       </div>
 
-      <div class="vital-card">
-        <span class="vital-title">Memory Used</span>
-        <strong class="vital-value" id="mem-val">--%</strong>
-        <div class="bar-track"><div class="bar-fill" id="mem-bar"></div></div>
-        <span class="vital-detail" id="mem-detail">Windows physical RAM %</span>
+      <!-- Tab 2: 1h Report -->
+      <div id="tab-report" class="tab-panel">
+        <iframe id="report-frame" src="report.html" title="1h Report"></iframe>
       </div>
-
-      <div class="vital-card">
-        <span class="vital-title">Root Disk (/)</span>
-        <strong class="vital-value" id="disk-val">--%</strong>
-        <div class="bar-track"><div class="bar-fill" id="disk-bar"></div></div>
-        <span class="vital-detail" id="disk-detail">Hungry threshold: --%</span>
-      </div>
-
-      <div class="vital-card">
-        <span class="vital-title">1-Min Load</span>
-        <strong class="vital-value" id="load-val">--</strong>
-        <span class="vital-detail" id="load-detail">Tired limit: --</span>
-      </div>
-
-      <div class="vital-card">
-        <span class="vital-title">Network</span>
-        <strong class="vital-value" id="net-val">--</strong>
-        <span class="vital-detail" id="net-detail">Limit: --</span>
-      </div>
-
-      <div class="vital-card">
-        <span class="vital-title">Temperature</span>
-        <strong class="vital-value" id="temp-val">--°C</strong>
-        <span class="vital-detail" id="temp-detail">Fever limit: --°C (-1 = VM/none)</span>
-      </div>
-    </div>
-
-    <h3 class="section-label">THE BRAIN • 30-MINUTE FORECAST</h3>
-    <div class="forecast-box" id="forecast-box">
-      Waiting for prediction.json...
-    </div>
-
-    <h3 class="section-label">RECENT ALERTS (LAST 5)</h3>
-    <ul class="alerts-list" id="alerts-list">
-      <li class="alert-item">No alerts yet</li>
-    </ul>
-  </div>
-
-    <!-- Tab 2: History -->
-  <div id="tab-history" class="tab-panel">
-    <h3 class="section-label">HISTORY</h3>
-    <div class="forecast-box" id="history-box">
-      History view will go here once history.csv is ready.
-    </div>
-  </div>
-
-  <!-- Tab 3: 1h Report -->
-  <div id="tab-report" class="tab-panel">
-    <h3 class="section-label">1H REPORT</h3>
-    <div class="forecast-box">
-      <p style="margin: 0 0 8px;">View the generated hourly report:</p>
-      <a class="report-link" href="report.html">Open report.html</a>
-    </div>
-  </div>
-</aside>
+    </aside>
 
     <main class="ocean-stage">
       <header class="kip-header">
@@ -273,6 +259,5 @@
   </div>
 
   <script src="app.js"></script>
-
 </body>
 </html>

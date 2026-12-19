@@ -18,10 +18,10 @@ if [ "$((10#$HOUR))" -ge 6 ] && [ "$((10#$HOUR))" -lt 18 ]; then
   BG_IMG="background/day.png"
 fi
 
-N=$((3600 / INTERVAL))
-[ "$N" -lt 1 ] && N=1
 
-tail -n "$N" "$HISTORY" | awk -F, -v name="$PET_NAME" -v bg="$BG_IMG" '
+
+CUTOFF=$(date -d '1 hour ago' '+%F %T')       # ISO timestamps compare correctly as text
+awk -F, -v c="$CUTOFF" 'NR>1 && $1 >= c' "$HISTORY" | awk -F, -v name="$PET_NAME" -v bg="$BG_IMG" ' 
 BEGIN {
   n = 0; sc = 0; sm = 0; mc = 0;
 }
@@ -102,7 +102,7 @@ END {
     printf "<div class=\"summary\"><p><strong>%d</strong> measurements · Avg CPU: <strong>%.0f%%</strong> · Peak CPU: <strong>%d%%</strong> · Avg Mem: <strong>%.0f%%</strong></p></div>\n", n, sc / n, mc, sm / n
     print "<table>"
     print "<tr><th>Time</th><th>CPU</th><th>Mem</th><th>Disk</th><th>Network</th></tr>"
-    for (i = 1; i <= n; i += step) {
+    for (i = n; i >= 1; i -= step) {
       w = c[i]
       if (w < 0) w = 0
       if (w > 100) w = 100
