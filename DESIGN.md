@@ -1,4 +1,4 @@
-# decisions.md — Kip (SysPet)
+# DESIGN.md — Kip (SysPet)
 
 ## A — Log format
 - CSV with a header (`time,cpu,mem,disk,load,temp,net_down,net_up`) in `history/history.csv`, comma-separated. If `.env` has InfluxDB info, `collect.sh` can send data there too.
