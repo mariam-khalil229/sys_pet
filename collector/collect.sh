@@ -111,37 +111,14 @@ win_net() {
 
 # Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
 win_temp() {
-<<<<<<< Updated upstream
-  latest=$(ls -t /home/mariam/SysPetTemp/*.csv 2> /dev/null | head -n 1)
-  if [ -z "$latest" ] || [ ! -f "$latest" ]; then
-    echo "-1"
-    return
-  fi
-
-  now_sec=$(date +%s)
-  file_sec=$(stat -c %Y "$latest")
-  age=$((now_sec - file_sec))
-
-  # Return -1 if the file has not been modified in the last 60 seconds
-  if [ "$age" -gt 60 ]; then
-    echo "-1"
-    return
-  fi
-
-  val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
-  if [ ! -z "$val" ] && [ "$val" -eq "$val" ] 2> /dev/null; then
-    echo $((val / 1000))
-  else
-    echo "-1"
-=======
   if [ -r "$TEMP_FILE" ]; then
     val=$(tr -d '[:space:]' < "$TEMP_FILE")
     if [[ "$val" =~ ^-?[0-9]+$ ]]; then
       echo "$val"
       return
     fi
->>>>>>> Stashed changes
   fi
+  echo "-1"
 }
 
 # Track previous alert states so the log is not spammed
