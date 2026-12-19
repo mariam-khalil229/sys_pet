@@ -1,4 +1,5 @@
-# start.sh - starts the web server, collector, brain, guard dog, and auto-updating report
+#!/usr/bin/env bash
+# start.sh - starts the web server, collector, brain, guard dog, and inline report refresh
 
 cd "$(dirname "$0")"
 bash stop.sh >/dev/null 2>&1
@@ -29,7 +30,7 @@ if [ -f "guard/guard.sh" ]; then
   echo $! >> .pids
 fi
 
-# Generate report.html immediately, then refresh it in the background so stop.sh kills it too
+# Refresh report data in the background for the inline view on http://localhost:8080
 if [ -f "report.sh" ]; then
   bash report.sh > logs/report.out 2>&1 || true
   (
@@ -42,5 +43,4 @@ if [ -f "report.sh" ]; then
 fi
 
 echo "SysPet is running! Open http://localhost:8080 in your browser."
-echo "Report URL: http://localhost:8080/report.html"
 echo "To stop it, run: bash stop.sh"

@@ -2,22 +2,19 @@
 Team: Mariam Khalil (mariam-khalil229), Nour Sherif (nour-sherif1), Hana Hamdy (hana28414)
 
 ## Who owns what
-- Senses (collector): Mariam Khalil (mariam-khalil229)
-- Face (web, Git):   Nour Sherif (nour-sherif1)
-- Brain:             Mariam Khalil / team (confirm exact owner)
-- Guard dog:         Mariam Khalil / team (confirm exact owner)
+- Mariam Khalil (mariam-khalil229) — Senses (collector): built and maintained the WSL2 telemetry collector (`collector/collect.sh`), CSV/InfluxDB logging, and initial temperature bridge plumbing.
+- Nour Sherif (nour-sherif1) — Face (web, Git): handled the dashboard UI (`web/`), mood rendering, and report integration.
+- Hana Hamdy (hana28414) — Brain & Guard dog: owns the prediction/brain logic and guard-dog monitoring scripts.
 
 ## Who drew which face
-happy: Mariam Khalil    tired: Hana Hamdy      hungry: Hana Hamdy      feverish: Hana Hamdy
-scared: Nour Sherif     worried: Nour Sherif    sleeping: Mariam Khalil
+- Mariam Khalil: happy, sleeping
+- Nour Sherif: tired, hungry, feverish
+- Hana Hamdy: scared, worried
 
 ## How to run
-bash start.sh         then open http://localhost:8080
-bash stop.sh          to stop
-
-## Temperature bridge (optional, WSL2)
-- Config: `TEMP_FILE="/mnt/c/SysPetTemp/temp.txt"` in `config.sh` (mounted at `/mnt/c/SysPetTemp/temp.txt`).
-- Unified producer: LibreHardwareMonitor (WMI enabled) feeding an integer CPU °C value to `C:\SysPetTemp\temp.txt` via a scheduled task. Falls back to `-1` (`N/A`) when unavailable.
+bash start.sh            # starts the local server on http://localhost:8080, collector, brain, guard, and 60s report refresh (tracks PIDs in .pids; optional .env for InfluxDB)
+bash stop.sh             # stops all background processes started by start.sh and cleans up
+bash collector/demo.sh   # interactive stress-test menu for collector, guard, and brain (single checks or all 10 in a row)
 
 ## Needs
 git, python3, gawk, iproute2 (ss), procps, curl
