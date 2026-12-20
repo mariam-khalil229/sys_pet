@@ -252,6 +252,21 @@ function pickMoodFromVitals(data) {
   return "happy";
 }
 
+let wasAlertMood = false;
+
+function syncMoodReset(finalMood, data) {
+  const isAlert =
+    finalMood === "scared" ||
+    finalMood === "worried" ||
+    finalMood === "feverish" ||
+    finalMood === "hungry" ||
+    finalMood === "tired";
+  if (wasAlertMood && !isAlert) {
+    idleSince = Date.now(); // start a fresh 3-minute idle countdown from happy
+  }
+  wasAlertMood = isAlert;
+}
+
 // Check vitals and time first, then decide background and mood
 async function syncEnvironmentAndMood() {
   const now = new Date();

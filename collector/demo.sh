@@ -1,6 +1,6 @@
 #!/bin/bash
 
-DURATION=20
+DURATION=30
 LOAD_DURATION=60
 
 # find the project folder
@@ -15,8 +15,20 @@ HISTORY_FILE="$ROOT/history/history.csv"
 PREDICTION_FILE="$ROOT/web/prediction.json"
 TMP_DISK="$ROOT/.sys_pet_disk_test.bin"
 
-# always clean up the disk test file and any background jobs on exit or Ctrl+C
-trap 'kill $(jobs -p) 2>/dev/null; rm -f "$TMP_DISK"' EXIT INT TERM
+reset_guard() {
+  if [ -f "$ROOT/guard/guard.sh" ]; then
+    bash "$ROOT/guard/guard.sh" reset &>/dev/null
+  fi
+}
+
+# always clean up temp files, background jobs, and guard state on exit or Ctrl+C
+cleanup() {
+  kill $(jobs -p) 2>/dev/null || true
+  wait 2>/dev/null || true
+  rm -f "$TMP_DISK" "$WATCH_FILE.backup" "$AUTH_LOG.tmp"
+  reset_guard
+}
+trap cleanup EXIT INT TERM
 
 # 1) CPU + Load
 cpu_load_test() {
@@ -25,25 +37,31 @@ cpu_load_test() {
     yes > /dev/null &
   done
   sleep "$LOAD_DURATION"
-  kill $(jobs -p)
-  wait
+  kill $(jobs -p) 2>/dev/null || true
+  wait 2>/dev/null || true
   echo ">>> Done."
 }
 
 # 2) Download
 download_test() {
-  echo ">>> Download for up to ${DURATION}s..."
-  curl --silent --output /dev/null --max-time "$DURATION" \
-    "https://speed.cloudflare.com/__down?bytes=25000000"
+  echo ">>> Download for ${DURATION}s..."
+  end=$((SECONDS + DURATION))
+  while [ $SECONDS -lt $end ]; do
+    curl --silent --output /dev/null --max-time "$DURATION" \
+      "https://speed.cloudflare.com/__down?bytes=25000000"
+  done
   echo ">>> Done."
 }
 
 # 3) Upload
 upload_test() {
-  echo ">>> Upload (10 MB) for up to ${DURATION}s..."
-  dd if=/dev/zero bs=1M count=10 2>/dev/null | \
-    curl --silent --output /dev/null --max-time "$DURATION" \
-      --data-binary @- "https://speed.cloudflare.com/__up"
+  echo ">>> Upload for ${DURATION}s..."
+  end=$((SECONDS + DURATION))
+  while [ $SECONDS -lt $end ]; do
+    dd if=/dev/zero bs=1M count=10 2>/dev/null | \
+      curl --silent --output /dev/null --max-time "$DURATION" \
+        -X POST --data-binary @- "https://speed.cloudflare.com/__up"
+  done
   echo ">>> Done."
 }
 
@@ -63,43 +81,52 @@ watched_file_test() {
   echo "someone was here" >> "$WATCH_FILE"
   sleep "$DURATION"
   cp "$WATCH_FILE.backup" "$WATCH_FILE"
-  rm "$WATCH_FILE.backup"
-  echo ">>> Done (file restored)."
+  rm -f "$WATCH_FILE.backup"
+  reset_guard
+  echo ">>> Done (file restored & guard reset)."
 }
 
 # 6) Guard: new listening port
 port_test() {
   echo ">>> Opening port 9999 for ${DURATION}s..."
   python3 -m http.server 9999 --bind 127.0.0.1 &> /dev/null &
+  pid=$!
   sleep "$DURATION"
-  kill $(jobs -p)
-  wait
-  echo ">>> Done."
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  reset_guard
+  echo ">>> Done (port closed & guard reset)."
 }
 
 # 7) Guard: zombie process
 zombie_test() {
   echo ">>> Making a zombie process for ${DURATION}s..."
   ( sleep 1 & exec sleep "$DURATION" )
-  echo ">>> Done."
+  reset_guard
+  echo ">>> Done (guard reset)."
 }
 
 # 8) Guard: failed logins
 failed_login_test() {
   echo ">>> Adding a failed login to auth_test.log..."
-  echo "Failed password for invalid user hacker from 1.2.3.4" >> "$AUTH_LOG"
+  line="Failed password for invalid user hacker from 1.2.3.4"
+  echo "$line" >> "$AUTH_LOG"
   sleep 5
-  echo ">>> Done (the alert stays in alerts.log)."
+  grep -vF "$line" "$AUTH_LOG" > "$AUTH_LOG.tmp" && mv "$AUTH_LOG.tmp" "$AUTH_LOG"
+  reset_guard
+  echo ">>> Done (test entry removed & guard reset)."
 }
 
 # 9) Guard: unknown busy process
 busy_process_test() {
   echo ">>> Unknown busy process for ${DURATION}s..."
   sha256sum /dev/zero > /dev/null &
+  pid=$!
   sleep "$DURATION"
-  kill $(jobs -p)
-  wait
-  echo ">>> Done."
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  reset_guard
+  echo ">>> Done (process stopped & guard reset)."
 }
 
 # 10) Brain: rising CPU prediction
@@ -117,9 +144,10 @@ brain_test() {
   done
 
   bash "$ROOT/brain/brain.sh" &
+  pid=$!
   sleep 5
-  kill $(jobs -p) 2> /dev/null
-  wait 2> /dev/null
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
   echo ">>> prediction.json:"
   cat "$PREDICTION_FILE"
   echo ""
