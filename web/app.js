@@ -1,3 +1,4 @@
+// Mood faces/lines, audio paths, and runtime state variables
 const KIP_MOODS = {
   happy:    { face: "( ^_^ )",  say: "Currents look smooth today." },
   sleeping: { face: "( u_u )",  say: "Drifting in the deep... wake me anytime." },
@@ -21,7 +22,7 @@ const MP3_FILES = {
 const BGM_FILE = "Sound/bgm.mp3";
 const BGM_VOLUME = 0.25;
 
-const SLEEP_IDLE_MS = 5 * 60 * 1000; // 5 minutes
+const SLEEP_IDLE_MS = 3 * 60 * 1000; // 3 minutes
 let idleSince = null;
 
 let currentAudio = null;
@@ -32,6 +33,7 @@ let bgmAudio = null;
 let bgmEnabled = true;
 let bgmNeedsUnlock = false;
 
+// Audio controls + browser autoplay unlock on first click/key
 function syncBgmButton() {
   const btn = document.getElementById("bgm-toggle");
   if (!btn) return;
@@ -56,6 +58,7 @@ function startBgm() {
     });
 }
 
+// Toggles background music on/off
 function toggleBgm() {
   bgmEnabled = !bgmEnabled;
   syncBgmButton();
@@ -70,6 +73,7 @@ function toggleBgm() {
   startBgm();
 }
 
+// Stops any active mood sound, plays the new mood's MP3, or queues it if blocked
 function playSound(mood) {
   if (currentAudio) {
     currentAudio.pause();
@@ -91,6 +95,7 @@ function playSound(mood) {
     });
 }
 
+// Retries blocked mood audio and BGM once the user clicks or presses a key
 function unlockAudio() {
   if (pendingMood) {
     const moodToPlay = pendingMood;
@@ -104,6 +109,7 @@ function unlockAudio() {
 document.addEventListener("click", unlockAudio, { once: true });
 document.addEventListener("keydown", unlockAudio, { once: true });
 
+// Applies the chosen mood to CSS colors/animations, SVG parts, text, and sound
 function setMood(mood) {
   document.body.className = mood;
   document.getElementById("mood").textContent = mood.toUpperCase();
@@ -163,6 +169,7 @@ function showTab(tabName, clickedBtn) {
   }
 }
 
+// Returns to the live pet tab and patches the embedded report's background and back link
 function backToKip() {
   showTab("live", document.querySelector(".tab-btn"));
 }
@@ -201,6 +208,7 @@ setInterval(() => {
   if (document.querySelector(".page-wrap.report-mode")) loadReport();
 }, 60000);
 
+// Chooses Kip's mood from live system stats using priority order (feverish > hungry > tired > sleeping > happy)
 function pickMoodFromVitals(data) {
   const now = Date.now();
   if (data.cpu != null && data.sleep_cpu != null && data.cpu <= data.sleep_cpu) {
@@ -273,18 +281,20 @@ async function syncEnvironmentAndMood() {
   updateBackground(now);
   const vitalsMood = vitalsData ? pickMoodFromVitals(vitalsData) : "happy";
   let finalMood = vitalsMood;
-  if (isScared) {
-    finalMood = "scared";
-  } else if (vitalsMood === "feverish" || vitalsMood === "hungry" || vitalsMood === "tired") {
+  if (vitalsMood === "feverish" || vitalsMood === "hungry" || vitalsMood === "tired") {
     finalMood = vitalsMood;
+  } else if (isScared) {
+    finalMood = "scared";
   } else if (isWorried) {
     finalMood = "worried";
   } else {
     finalMood = vitalsMood;
   }
+
   setMood(finalMood);
   return vitalsData;
 }
+
 
 // Read status.json and alerts.log to fill the left sidebar
 async function updateSidebar() {

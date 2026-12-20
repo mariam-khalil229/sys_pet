@@ -6,10 +6,10 @@
 
 ## B — Thresholds
 From `config.sh` (checked every `INTERVAL=5` seconds) and our `bash collector/demo.sh` runs:
-- CPU: idles around ___%, so `tired` starts at `CPU_TIRED=50`%.
-- Disk: usually ___% full, so `hungry` starts at `DISK_HUNGRY=20`%.
-- Load: idles around ___, so `tired` also kicks in at `LOAD_TIRED=10`.
-- Fever: temp idles around ___ °C (from `TEMP_FILE="/mnt/c/SysPetTemp/temp.txt"` via LibreHardwareMonitor), so `feverish` starts at `TEMP_FEVER=100` °C—only when `temp` isn't `-1`. Or process count around ___ if we don't have the bridge running.
+- CPU: idles around 1%, so `tired` starts at `CPU_TIRED=50`%.
+- Disk: usually 8% full, so `hungry` starts at `DISK_HUNGRY=20`%.
+- Load: idles around 0, so `tired` also kicks in at `LOAD_TIRED=10`.
+- Fever: temp idles around 70 °C (from `TEMP_FILE="/mnt/c/SysPetTemp/temp.txt"` via LibreHardwareMonitor), so `feverish` starts at `TEMP_FEVER=100` °C—only when `temp` isn't `-1`. 
 - Memory: `MEM_TIRED=10`% (honestly pretty low, we should check if WSL2 usually sits higher so it's not stuck tired).
 - Network: `NET_DOWN_HIGH=50` and `NET_UP_HIGH=50` KB/s—heavy traffic pushes Kip toward `feverish`.
 - Sleep: `SLEEP_CPU=0`% (basically never hits 0 on its own, so sleep is really about idle time).

@@ -1,3 +1,4 @@
+<!-- HTML5 document setup and stylesheet link -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,19 +6,25 @@
   <title>Kip the Little Krill - SysPet</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
+<!-- Default mood class; #bg-layer draws the ocean backdrop -->
 <body class="happy">
   <div id="bg-layer" aria-hidden="true"></div>
 
   <div class="page-wrap">
-    <button id="bgm-toggle" type="button" onclick="toggleBgm()">Music: ON</button>
+    <!-- Background music toggle button -->
+    <button id="bgm-toggle" type="button" onclick="toggleBgm()">Music: ON</button>`
+
+    <!-- Left panel for live vitals and the 1h report -->
     <aside class="sidebar" aria-label="System telemetry">
-      <!-- Tabs -->
+      
+      <!-- Tab buttons to switch between Live Pet and 1h Report -->
       <div class="tabs">
         <button class="tab-btn active" onclick="showTab('live', this)">Live Pet</button>
         <button class="tab-btn" onclick="showTab('report', this)">1h Report</button>
       </div>
 
-      <!-- Tab 1: Live Pet -->
+      <!-- Tab 1 (Live Tab): vitals, forecast, and alerts -->
       <div id="tab-live" class="tab-panel active">
         <h3 class="section-label">LIVE SYSTEM VITALS</h3>
         <div class="vitals-grid">
@@ -72,12 +79,13 @@
         </ul>
       </div>
 
-      <!-- Tab 2: 1h Report -->
+      <!-- Tab 2 (1h Report): embeds report.html inside the dashboard-->
       <div id="tab-report" class="tab-panel">
         <iframe id="report-frame" src="report.html" title="1h Report"></iframe>
       </div>
     </aside>
 
+    <!-- Main stage holding Kip's header, SVG, and text readout -->
     <main class="ocean-stage">
       <header class="kip-header">
         <h1 id="name">KIP the little krill</h1>
@@ -85,7 +93,9 @@
       </header>
 
       <div class="pet-stage">
+        <!-- Scalable vector canvas for Kip (220x195 grid) -->
         <svg id="kip-svg" viewBox="0 0 220 195" xmlns="http://www.w3.org/2000/svg" aria-label="Kip the little krill">
+          <!-- Reusable gradient definition (not currently used by paths) -->
           <defs>
             <linearGradient id="ant-grad" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%"   stop-color="var(--shell-mid)" />
@@ -93,9 +103,10 @@
             </linearGradient>
           </defs>
 
+          <!-- Ground shadow underneath Kip -->
           <ellipse class="shadow" cx="108" cy="176" rx="58" ry="9" />
 
-          <!-- ===== ACCESSORIES ===== -->
+          <!-- ACCESSORIES: Mood props (bubbles, Zzz, cookie, heat, !, ?) toggled by mood -->
           <g class="acc" data-mood="happy">
             <circle class="bubble" cx="44"  cy="94" r="5" />
             <circle class="bubble" cx="34"  cy="68" r="3.5" />
@@ -137,7 +148,7 @@
             <text class="qmark" x="158" y="54">?</text>
           </g>
 
-          <!-- ===== BODY ===== -->
+          <!-- BODY: antennae, tail, legs, and shell -->
           <g class="kip-body">
             <g class="ant-1">
               <path class="antenna" d="M 62 82 C 42 75, 40 53, 55 37 C 64 28, 70 22, 71 14 C 75 21, 72 31, 62 41 C 49 54, 51 69, 64 76 Z" />
@@ -178,7 +189,7 @@
             <ellipse class="shell shell-main" cx="96" cy="84" rx="37" ry="29" />
             <ellipse class="shell-shine" cx="84" cy="68" rx="10" ry="4" transform="rotate(-18 84 68)" />
 
-            <!-- ===== FACES ===== -->
+            <!-- FACES: All 7 mood faces; CSS/JS shows only the active mood -->
             <g class="face" data-mood="happy">
               <path class="eye-stroke" d="M 78 83 Q 84 75 90 83" />
               <path class="eye-stroke" d="M 102 83 Q 108 75 114 83" />
@@ -251,6 +262,7 @@
         </svg>
       </div>
 
+      <!-- Text, ASCII face, speech line, and prediction readouts -->
       <p id="mood">HAPPY</p>
       <pre id="face">( ^_^ )</pre>
       <p id="say">Currents look smooth today.</p>
@@ -258,6 +270,7 @@
     </main>
   </div>
 
+  <!-- Loads UI logic after the DOM elements exist -->
   <script src="app.js"></script>
 </body>
 </html>
