@@ -7,6 +7,7 @@ const KIP_MOODS = {
   feverish: { face: "( >_< )",  say: "I have a fever..." },
   scared:   { face: "( O_O )!", say: "Something weird is near my port!" },
   worried:  { face: "( ._. )?", say: "Currents feel odd... storm in 30 min?" },
+  bored:    { face: "(- _ -)",  say: "I'm so bored..."},
 };
 
 const MP3_FILES = {
@@ -24,6 +25,9 @@ const BGM_VOLUME = 0.25;
 
 const SLEEP_IDLE_MS = 3 * 60 * 1000; // 3 minutes
 let idleSince = null;
+
+const BORED_IDLE_MS = 30 * 1000 //30 seconds
+let netIdleSince = null;
 
 let currentAudio = null;
 let lastMood = "";
@@ -230,6 +234,13 @@ function pickMoodFromVitals(data) {
     idleSince = null;
   }
 
+  if (data.net_down === 0 && data.net_up === 0){
+    if (netIdleSince === null) netIdleSince = now;
+  } else {
+    netIdleSince = null;
+  }
+  
+
   if (data.temp != null && data.temp !== -1 && data.temp_fever != null && data.temp >= data.temp_fever) {
     return "feverish";
   }
@@ -249,6 +260,9 @@ function pickMoodFromVitals(data) {
   if (idleSince !== null && (now - idleSince) >= SLEEP_IDLE_MS) {
     return "sleeping";
   }
+  if (netIdleSince !== null && (now - netIdleSince) >= BORED_IDLE_MS){
+    return "bored";
+  }
   return "happy";
 }
 
@@ -260,6 +274,7 @@ function syncMoodReset(finalMood, data) {
     finalMood === "worried" ||
     finalMood === "feverish" ||
     finalMood === "hungry" ||
+    finalMood === "bored" ||
     finalMood === "tired";
   if (wasAlertMood && !isAlert) {
     idleSince = Date.now(); // start a fresh 3-minute idle countdown from happy
