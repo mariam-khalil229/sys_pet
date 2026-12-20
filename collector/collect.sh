@@ -121,7 +121,7 @@ win_net() {
 
 # read the temperature from a file (prints -1 if the file is missing or not a number)
 win_temp() {
-  latest=$(ls -t /home/mariam/SysPetTemp/*.csv | head -n 1)
+  latest=$(ls -t /mnt/c/SysPetTemp/*.csv | head -n 1)
   if [ -z "$latest" ] || [ ! -f "$latest" ]; then
     echo "-1"
     return
