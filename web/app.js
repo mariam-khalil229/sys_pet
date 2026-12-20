@@ -28,6 +28,7 @@ let idleSince = null;
 let currentAudio = null;
 let lastMood = "";
 let pendingMood = null;
+let isPlayingMood = false;
 
 let bgmAudio = null;
 let bgmEnabled = true;
@@ -75,21 +76,29 @@ function toggleBgm() {
 
 // Stops any active mood sound, plays the new mood's MP3, or queues it if blocked
 function playSound(mood) {
+  if (!MP3_FILES[mood]) return;
+
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
     currentAudio = null;
   }
-  if (!MP3_FILES[mood]) return;
 
   const audio = new Audio(MP3_FILES[mood]);
   audio.volume = 0.7;
   currentAudio = audio;
+  isPlayingMood = true;
+  audio.onended = () => {
+    isPlayingMood = false;
+    if (currentAudio === audio) currentAudio = null;
+  };
+
   audio.play()
     .then(() => {
       pendingMood = null;
     })
     .catch((err) => {
+      isPlayingMood = false;
       pendingMood = mood;
       console.warn("Audio blocked or failed for", mood, MP3_FILES[mood], err);
     });
@@ -97,7 +106,7 @@ function playSound(mood) {
 
 // Retries blocked mood audio and BGM once the user clicks or presses a key
 function unlockAudio() {
-  if (pendingMood) {
+  if (pendingMood && !isPlayingMood) {
     const moodToPlay = pendingMood;
     pendingMood = null;
     playSound(moodToPlay);
@@ -111,6 +120,9 @@ document.addEventListener("keydown", unlockAudio, { once: true });
 
 // Applies the chosen mood to CSS colors/animations, SVG parts, text, and sound
 function setMood(mood) {
+  const moodChanged = mood !== lastMood;
+  lastMood = mood;
+
   document.body.className = mood;
   document.getElementById("mood").textContent = mood.toUpperCase();
   document.getElementById("face").textContent = KIP_MOODS[mood].face;
@@ -118,10 +130,9 @@ function setMood(mood) {
   document.querySelectorAll(".face, .acc").forEach(el =>
     el.classList.toggle("show", el.dataset.mood === mood));
 
-  if (mood !== lastMood) {
+  if (moodChanged) {
     playSound(mood);
   }
-  lastMood = mood;
 }
 
 // Use day background from 06:00 to 17:59, and night background from 18:00 to 05:59
