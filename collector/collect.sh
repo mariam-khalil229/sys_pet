@@ -124,17 +124,30 @@ win_net() {
   echo "$down $up"
 }
 
-# Function to read CPU temperature in Celsius from the latest Core Temp CSV (-1 if unavailable/stale)
+# read the temperature from a file (prints -1 if the file is missing or not a number)
 win_temp() {
-  local f="${TEMP_FILE:-/mnt/c/SysPetTemp/temp.txt}"
-  if [ -r "$f" ]; then
-    val=$(tr -d '[:space:]' < "$f")
-    if [[ "$val" =~ ^-?[0-9]+$ ]]; then
-      echo "$val"
-      return
-    fi
+  latest=$(ls -t /mnt/c/SysPetTemp/*.csv 2> /dev/null | head -n 1)
+  if [ -z "$latest" ] || [ ! -f "$latest" ]; then
+    echo "-1"
+    return
   fi
-  echo "-1"
+
+  now_sec=$(date +%s)
+  file_sec=$(stat -c %Y "$latest")
+  age=$((now_sec - file_sec))
+
+  # Return -1 if the file has not been modified in the last 60 seconds
+  if [ "$age" -gt 60 ]; then
+    echo "-1"
+    return
+  fi
+
+  val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
+  if [ ! -z "$val" ] && [ "$val" -eq "$val" ] 2> /dev/null; then
+    echo $((val / 1000))
+  else
+    echo "-1"
+  fi
 }
 
 # Track previous alert states so the log is not spammed
@@ -206,13 +219,11 @@ while true; do
   fi
 
   # 3) Write status.json for the web page
-printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net_down":%d,"net_up":%d,' \
-    "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net_down" "$net_up" > "$STATUS.tmp"
-  printf '"pet":"%s","cpu_tired":%d,"mem_tired":%d,"load_tired":%d,"disk_hungry":%d,' \
-    "$PET_NAME" "$CPU_TIRED" "$MEM_TIRED" "$LOAD_TIRED" "$DISK_HUNGRY" >> "$STATUS.tmp"
-  printf '"temp_fever":%d,"net_down_high":%d,"net_up_high":%d,"sleep_cpu":%d}\n' \
-    "$TEMP_FEVER" "$NET_DOWN_HIGH" "$NET_UP_HIGH" "$SLEEP_CPU" >> "$STATUS.tmp"
-  mv "$STATUS.tmp" "$STATUS"
+printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net_down":%d,"net_up":%d,"pet":"%s","cpu_tired":%d,"mem_tired":%d,"load_tired":%d,"disk_hungry":%d,"temp_fever":%d,"net_down_high":%d,"net_up_high":%d,"sleep_cpu":%d}\n' \
+  "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net_down" "$net_up" \
+  "$PET_NAME" "$CPU_TIRED" "$MEM_TIRED" "$LOAD_TIRED" "$DISK_HUNGRY" \
+  "$TEMP_FEVER" "$NET_DOWN_HIGH" "$NET_UP_HIGH" "$SLEEP_CPU" > "$STATUS.tmp"
+mv "$STATUS.tmp" "$STATUS"
 
   sleep "$INTERVAL"
 done
