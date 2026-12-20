@@ -80,8 +80,8 @@ mem_usage() {
 
 # Function to read WSL disk usage percentage (out of a 20 GB cap)
 disk_usage() {
-  total=20480
-  used=$(df -Pm / | tail -n 1 | tr -s ' ' | cut -d' ' -f3)
+  total=20480         # 20 × 1024 MB = 20 GB
+  used=$(df -Pm / | tail -n 1 | tr -s ' ' | cut -d' ' -f3)    # POSIX output in MB
   if [ -z "$total" ] || [ "$total" -eq 0 ] || [ -z "$used" ]; then
     val=0
   else
@@ -104,18 +104,13 @@ win_load() {
 
 # Function to read WSL download and upload speeds in KB/s (bytes in 1 second)
 win_net() {
-  iface=$(ip -4 route show default | cut -d' ' -f5)
-  if [ -z "$iface" ]; then
-    iface="eth0"
-  fi
-
-  line1=$(grep " $iface:" /proc/net/dev | tr -s ' ')
+  line1=$(cat /proc/net/dev | tail -n 1 | tr -s ' ')
   rx1=$(echo "$line1" | cut -d' ' -f3)
   tx1=$(echo "$line1" | cut -d' ' -f11)
 
   sleep 1
 
-  line2=$(grep " $iface:" /proc/net/dev | tr -s ' ')
+  line2=$(cat /proc/net/dev | tail -n 1 | tr -s ' ')
   rx2=$(echo "$line2" | cut -d' ' -f3)
   tx2=$(echo "$line2" | cut -d' ' -f11)
 
@@ -126,17 +121,28 @@ win_net() {
 
 # read the temperature from a file (prints -1 if the file is missing or not a number)
 win_temp() {
-  temp=-1
-  latest=$(ls -t "$TEMP_DIR"/*.csv 2> /dev/null | head -n 1)
-
-  if [ -f "$latest" ]; then
-    val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
-    if [ "$val" -eq "$val" ] 2> /dev/null; then
-      temp=$((val / 1000))
-    fi
+  latest=$(ls -t /home/mariam/SysPetTemp/*.csv | head -n 1)
+  if [ -z "$latest" ] || [ ! -f "$latest" ]; then
+    echo "-1"
+    return
   fi
 
-  echo "$temp"
+  now_sec=$(date +%s)
+  file_sec=$(stat -c %Y "$latest")
+  age=$((now_sec - file_sec))
+
+  # Return -1 if the file has not been modified in the last 60 seconds
+  if [ "$age" -gt 60 ]; then
+    echo "-1"
+    return
+  fi
+
+  val=$(tail -n 1 "$latest" | cut -d',' -f2 | tr -d '[:space:]')
+  if [ ! -z "$val" ] && [ "$val" -eq "$val" ] 2> /dev/null; then
+    echo $((val / 1000))
+  else
+    echo "-1"
+  fi
 }
 
 # Track previous alert states so the log is not spammed
@@ -208,13 +214,11 @@ while true; do
   fi
 
   # 3) Write status.json for the web page
-printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net_down":%d,"net_up":%d,' \
-    "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net_down" "$net_up" > "$STATUS.tmp"
-  printf '"pet":"%s","cpu_tired":%d,"mem_tired":%d,"load_tired":%d,"disk_hungry":%d,' \
-    "$PET_NAME" "$CPU_TIRED" "$MEM_TIRED" "$LOAD_TIRED" "$DISK_HUNGRY" >> "$STATUS.tmp"
-  printf '"temp_fever":%d,"net_down_high":%d,"net_up_high":%d,"sleep_cpu":%d}\n' \
-    "$TEMP_FEVER" "$NET_DOWN_HIGH" "$NET_UP_HIGH" "$SLEEP_CPU" >> "$STATUS.tmp"
-  mv "$STATUS.tmp" "$STATUS"
+printf '{"time":"%s","cpu":%d,"mem":%d,"disk":%d,"load":%d,"temp":%d,"net_down":%d,"net_up":%d,"pet":"%s","cpu_tired":%d,"mem_tired":%d,"load_tired":%d,"disk_hungry":%d,"temp_fever":%d,"net_down_high":%d,"net_up_high":%d,"sleep_cpu":%d}\n' \
+  "$now" "$cpu" "$mem" "$disk" "$load" "$temp" "$net_down" "$net_up" \
+  "$PET_NAME" "$CPU_TIRED" "$MEM_TIRED" "$LOAD_TIRED" "$DISK_HUNGRY" \
+  "$TEMP_FEVER" "$NET_DOWN_HIGH" "$NET_UP_HIGH" "$SLEEP_CPU" > "$STATUS.tmp"
+mv "$STATUS.tmp" "$STATUS"
 
   sleep "$INTERVAL"
 done
